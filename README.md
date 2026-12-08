@@ -1,16 +1,55 @@
-<<<<<<< HEAD
 # Read With Me
 
-A local reading-room prototype for a software testing course. Open `index.html` in a modern browser; no setup is required.
+Read With Me is a local digital-library demonstration with an editorial reading-room design. It opens on a welcoming Home page, with separate Explore and Log in pages and About Us and Contact links in the shared footer. The original illustrated sign-in design is preserved. Readers can create a local account, build a shelf and custom collections, track progress and reading sessions, set a yearly goal, save private ratings and reviews, suggest titles to the local admin, and keep a private journal. My Library groups the shelf, reading progress, and reviews into keyboard-accessible tabs. Reading data stays in this browser unless the Reader exports a backup.
+
+## Run locally
+
+Start the built-in local server from this folder for a stable browser origin and automation URL:
+
+```powershell
+powershell -NoProfile -File .\serve.ps1
+```
+
+Then open <http://127.0.0.1:4173>. Press **Ctrl+C** in the server window to stop it. The server uses only PowerShell and listens on this computer's loopback address.
 
 ## Demo accounts
 
 - Reader: `reader@readwithme.com` / `chapterone`
 - Admin: `admin@readwithme.test` / `libraryadmin`
 
-Reader sign-in opens the reading homepage. Admin sign-in opens the existing dashboard. The reading homepage includes featured titles, categories, search, a sample shelf, reading progress, and a profile section. The twelve distinct cover illustrations are inline SVG and do not use external images.
+These are the seeded preview accounts. Visitors can also create Reader accounts stored in this browser. The front-end login is for local practice and is not production authentication.
 
-The login and account data are a front-end demo, not production authentication. Intentional course defects are kept out of the interface and documented in [testing-defects.md](testing-defects.md). For a concise answer sheet, see [testing-answer-guide.md](testing-answer-guide.md). [testing-reference.md](testing-reference.md) is retained as a short pointer to the complete list.
-=======
-# ReadWithMe.testing
->>>>>>> b568243a6ee5c3f5babdcd6480efd7005bf9dc6b
+## Try the system
+
+- As Reader, search all catalog details, filter by genre or mood, sort and paginate (eight books per page), use Surprise Me, and save, favorite, or inspect books. Recently viewed, recently added, Book of the Day, and suggested titles appear on the reading-room home.
+- Use the Reader navigation to move between Home, Explore, My Library, and Journal. My Library has **My shelf**, **Reading progress**, and **My reviews** tabs. Settings and Log out are in the profile menu at the right; About Us and Contact are in the shared footer.
+- Visitors can browse Explore and open book details without signing in; shelf and favorite actions appear only after Reader sign-in. About and Contact are public pages. The Home page and header have a dedicated Log in action. **Create an account** opens an illustrated registration page, stores a local demo account in this browser, and opens a Reader room.
+- In **My Library**, change reading status, edit private shelf notes, search the shelf, assign books to collections, and create, rename, or delete collections.
+- Open any book’s details to save a private one-to-five-star rating and review note. Review cards are collected in **My Library → My reviews**.
+- If Explore search has no match, a signed-in Reader can save a title suggestion. The Admin can start a catalog entry from a suggestion, review, reopen, or remove it in **Manage Books → Titles to consider**. This queue is stored in the same browser and does not contact a real library.
+- In **My Library → Reading progress**, set a yearly completion goal, update book progress, log or remove reading sessions, review the session calendar and streaks, and see achievements. Past activity appears only after it is recorded.
+- In **Reading Journal**, create, edit, and delete dated reflections, quotations, and book-linked entries.
+- In **Reading room settings**, export personal data to JSON, validate and restore a backup after confirmation, or clear personal data while keeping the catalog.
+- As Admin, search and sort the catalog, add or edit books with a live Reader preview, and remove books with confirmation. New custom books appear in Reader recommendations.
+- Use **Reset demo catalog** to restore the 35 curated books and sample shelf and clear demo reading records between runs.
+- Check required fields, email and password validation, exact demo credentials, password visibility, Remember Me, sign-out, keyboard use, and responsive layouts.
+
+## Browser data and demo limits
+
+The app uses versioned `localStorage` keys for the catalog, locally created demo accounts, and reading data. It has no backend database, external authentication, or cross-device synchronization. Account passwords are salted and hashed in this browser, but the front-end account and Admin checks are still a local demonstration, not production security. Clearing site data removes the local records. The Privacy Policy and Terms dialogs describe these limits.
+
+The Reader backup includes the shelf, progress, favorites, notes, ratings and reviews, title suggestions, collections, yearly goal, reading sessions, journal, recent views, completion dates, and achievements. It does not include credentials or the shared catalog. References to books missing from the current catalog are skipped during restore.
+
+## Automation-friendly selectors
+
+Important controls expose stable `data-testid` attributes, including `login-form`, `email-input`, `password-input`, `login-submit`, `login-message`, `mood-filter`, `book-sort`, `favorites-filter`, `surprise-book`, `book-card`, `book-details`, `favorite-book`, `save-book`, `book-note`, `saved-books`, `my-reviews`, `save-review`, `title-request-form`, `admin-title-requests`, `reading-progress`, `book-of-day`, `recently-viewed`, `recently-added`, `suggested-books`, `collection-form`, `reading-goal`, `session-form`, `reading-sessions`, `achievements`, `journal-form`, `journal-entries`, `export-data`, `import-data`, `reset-reader-data`, `book-form`, `book-title`, `book-author`, `book-category`, `book-submit`, `catalog-search`, `catalog-list`, `catalog-item`, and `reset-demo-data`. Dynamic cards and actions also expose test IDs and book IDs. Labels and accessible names are available for role-based locators.
+
+## Project files
+
+- `index.html` — Public Home, preserved Login, illustrated registration, Reader and Admin views, footer, and book form.
+- `app.js` — demo login, local browser storage, book catalog, saved shelf, and rendering.
+- `styles.css` — shared literary design system and responsive Reader/Admin styles. The existing login-page design is preserved.
+- `serve.ps1` — dependency-free local server for browser and automation runs.
+- `testing-defects.md` — the historical list of login defects that have been corrected.
+- `testing-answer-guide.md` — suggested end-to-end Reader, Admin, and login regression flows.
+- `testing-feature-coverage.md` — focused checks for the new Reader features and browser behavior.

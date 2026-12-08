@@ -1,0 +1,359 @@
+# Read With Me — complete website guide
+
+## 1. What this website is
+
+**Read With Me** is a local, front-end digital library demo. It is designed as a calm reading room where a Reader can discover books, build a personal shelf and collections, track progress and sessions, set a yearly goal, and keep a private journal. It also includes a separate Admin preview for managing the shared book catalog. The sign-in page keeps its existing illustrated book-wall design.
+
+The project runs entirely in the browser. It has no database, API, server-side authentication, or payment flow. New demo accounts store salted password hashes in browser `localStorage`; account creation is local to this browser and does not create an online identity. Reading data is also local to this browser and origin.
+
+## 2. Technology and how to run it
+
+| Area | Implementation |
+| --- | --- |
+| Markup | Semantic HTML in `index.html` |
+| Styling | CSS in `styles.css`, including responsive layouts, a distinct editorial SVG cover for each catalog title, and a separate preserved Login book wall |
+| Behavior and state | Vanilla JavaScript in `app.js` |
+| Local development server | `serve.ps1`, a dependency-free PowerShell loopback server |
+| Data storage | Browser `localStorage` only |
+| External dependencies | None |
+
+Start the website from the project folder with:
+
+```powershell
+powershell -NoProfile -File .\serve.ps1
+```
+
+Then open [http://127.0.0.1:4173](http://127.0.0.1:4173). Press `Ctrl+C` in the PowerShell window to stop the server.
+
+## 3. Demo accounts
+
+| Role | Email | Password | Destination |
+| --- | --- | --- | --- |
+| Reader | `reader@readwithme.com` | `chapterone` | Reader home |
+| Admin | `admin@readwithme.test` | `libraryadmin` | Admin dashboard |
+
+These are local mock credentials. They are not real accounts and are not sent anywhere.
+
+Visitors can choose **Create an account** to add a Reader login in this browser. The form checks email uniqueness and password confirmation; the password is salted and hashed before the account record is stored. The demo account records and Reader data are local and are not online authentication or production security.
+
+## 4. Main pages and navigation
+
+### Login page
+
+The separate Login page contains:
+
+- Read With Me branding and navigation.
+- A full illustrated book-wall background.
+- Email and password fields.
+- Password show/hide control.
+- Remember Me checkbox.
+- Forgot Password and Create an account links. Account creation opens a separate illustrated page and signs the new Reader in when saved.
+- Reader and Admin preview credentials.
+- A dedicated **Log in** action. About Us and Contact are available in the shared footer.
+
+The public Home is the welcome page. It has its own Explore and Log in actions. The illustrated login scene remains available as a separate page and keeps its book-wall design. Create an account opens a separate illustrated registration page with book covers and placeholder guidance in each field.
+
+Login validates that both fields are present, checks the email format and 254-character maximum, and requires a password with at least eight characters. A success or error message is announced through a live region.
+
+### Reader pages
+
+After Reader sign-in, the site shows a personal reading-room homepage with:
+
+- Welcome message and account email.
+- Live facts for catalog size, shelf size, and books in progress.
+- A date-stable Book of the Day, Continue Reading, Recently Viewed, Recently Added, and book suggestions.
+- Search across book title, author, category, mood, and visible book details.
+- Filters for category, reading mood, and favorites.
+- Sorting by curated order, newest, title, or author.
+- A **Surprise me** action that opens a random visible book.
+- Eight books per collection page, with previous and next pagination.
+- Book details dialogs.
+- Save and remove-from-shelf controls.
+- Favorite controls.
+- Personal reading statuses, notes, and progress sliders.
+- Shelf search and collections with create, rename, delete, and book assignment actions.
+- A yearly goal, session-based calendar and streaks, and reading achievements.
+- A private journal with book links, quotations, and editable entries.
+- JSON export/import and a separate reset for personal reading data.
+
+The authenticated header keeps Home, Explore, My Library, and Journal visible. A profile menu on the right contains Settings and Log out. About Us and Contact are in the shared footer. My Library contains **My shelf** and **Reading progress** tabs, so progress is part of the library view.
+
+Visitors can open **Explore**, **About Us**, and **Contact** as separate pages without signing in. Explore reuses the same catalog and illustrated cover system shown after sign-in. About describes the demo and its browser-only data model. Contact offers the email link; it does not send form data through a server.
+
+### Admin dashboard
+
+After Admin sign-in, the site shows:
+
+- An Administrator account card.
+- Live catalog count, shelf count, custom-book count, and logged reader sessions.
+- Current reading summary and selected book progress.
+- Catalog search and sorting.
+- Add-book form.
+- A live Reader-style book preview before saving.
+- Edit and remove controls for every catalog record.
+- A reset control that restores the 35-book catalog and sample reader shelf.
+
+Admin navigation links to Admin Home and Manage Books. The profile menu contains Log out; About Us and Contact remain in the shared footer.
+
+### About and Contact pages
+
+About and Contact each have their own view. About explains the local demo, its catalog, and reading tools and includes Privacy and Terms dialogs. Contact explains that messages use the visitor’s email app and provides a `mailto:` link. The same footer appears on Home, Login, Explore, Reader, Admin, About, and Contact pages.
+
+## 5. Reader functionality in detail
+
+### Discovery and catalog browsing
+
+The default catalog contains **35 books**. A reader can:
+
+1. Search by title, author, genre, mood, year, ISBN, or book-card text.
+2. Filter by the catalog’s main category, with one chip per category.
+3. Filter by dynamic reading moods generated from catalog data.
+4. Show favorites only.
+5. Sort by curated order, newest publication year, title, or author.
+6. Clear all discovery filters.
+7. Use pagination with eight books per page.
+8. Open a random matching title with **Surprise me**.
+9. See title-specific artwork throughout discovery, daily picks, suggestions, the saved shelf, registration, and Admin preview. All 35 catalog covers share one editorial jacket concept: portrait proportions, a left spine, consistent serif title and imprint placement, a centered illustration area, and an author line. The 12 books also shown on Login reuse those exact cover designs; the other 23 have distinct illustrations and coordinated individual colors. The Login wall keeps its original artwork.
+
+The Reader home also shows a stable daily book, recent views, actual custom catalog additions, and date-stable suggestions.
+
+Each book card provides its category and mood, author, optional publication year and page count, description, details dialog, shelf control, and favorite control.
+
+### Personal shelf
+
+Saving a title puts it on the Reader shelf. Every saved title can be marked as:
+
+- **Currently Reading**
+- **Want to Read**
+- **Completed**
+
+A Reader can also write one private shelf note per title, limited to 240 characters, or remove the title from the shelf. Removing a title also removes its progress, favorite state, and note.
+
+Books can be assigned to custom collections. Initial suggestions include Weekend Reads, Comfort Books, To Read Next, and Personal Favorites. Collections can be renamed or deleted; deleting one keeps its books on the shelf.
+
+### Progress tracking
+
+Every title marked **Currently Reading** gets a 0–100 progress slider. Reaching 100% automatically changes its status to Completed. Changing an already completed book back to Currently Reading restores its progress to 0%. Progress updates the Reader dashboard and the Admin overview immediately.
+
+The yearly goal counts books with a recorded completion date in the current year. The sample completed title does not create a fabricated completion event. Reader-entered sessions supply the calendar, history, and current/longest streak; no past activity is seeded.
+
+### Journal and backup
+
+Journal entries include a title, date, optional associated book, optional quotation, and reflection. Entries can be edited or deleted and remain in localStorage. JSON backups contain personal reading data, but not credentials or the shared catalog. Import validates the file and asks before replacing current personal data.
+
+### Favorites
+
+Favorites are separate from the shelf. A title can be favorited without being saved to the shelf. The Favorites-only filter uses this state.
+
+## 6. Admin functionality in detail
+
+The catalog manager lets the Admin create, find, edit, and remove books.
+
+### Add or edit a book
+
+Required fields:
+
+- Title: maximum 120 characters.
+- Author: maximum 100 characters.
+- Genre: maximum 40 characters.
+
+Optional fields:
+
+- Reading mood: maximum 40 characters.
+- First published: 1000–2100.
+- Pages: 1–10,000.
+- ISBN: maximum 20 characters.
+- Story note: maximum 600 characters.
+
+The form rejects missing required fields and duplicate title-author pairs, supports sorting, and previews the Reader card before saving. Each curated book receives its own artwork, while the catalog uses coordinated shared palette groups. Newly added books receive a distinct design in the same outlined illustrated style.
+
+### Delete and reset behavior
+
+Deleting a book asks for confirmation. Confirming deletion removes it from the catalog, shelf, progress data, favorites, notes, collections, sessions, and recent views. Journal entries remain, but their link to the deleted book is cleared.
+
+**Reset demo catalog** restores all 35 curated records, sample shelf and progress, and clears custom books, favorites, notes, collections, goals, sessions, journal entries, recent views, completion dates, and achievements.
+
+## 7. Default catalog
+
+The initial collection contains these 35 titles. The exact collection can change if an Admin edits it in the browser.
+
+| # | Title | Author | Main category | Reading mood |
+| --- | --- | --- | --- | --- |
+| 1 | Whispering Rooms | Genki Kawamura | Fiction | Quiet and curious |
+| 2 | The Pearl | John Steinbeck | Classics | Bittersweet |
+| 3 | A Perfect Day to Be Alone | Nanae Aoyama | Contemporary | Quiet and reflective |
+| 4 | Before the Coffee Gets Cold | Toshikazu Kawaguchi | Fantasy | Cozy and curious |
+| 5 | Sweet Bean Paste | Durian Sukegawa | Fiction | Gentle and hopeful |
+| 6 | The Secret Garden | Frances Hodgson Burnett | Classics | Hopeful and green |
+| 7 | Life of a Stupid Man | Ryunosuke Akutagawa | Classics | Thoughtful and spare |
+| 8 | The Little Prince | Antoine de Saint-Exupéry | Fantasy | Wonder-filled |
+| 9 | If Cats Disappeared from the World | Genki Kawamura | Magical Realism | Tender and strange |
+| 10 | White Nights | Fyodor Dostoevsky | Classics | Dreamy and romantic |
+| 11 | Schoolgirl | Osamu Dazai | Classics | Wry and introspective |
+| 12 | When the Moon Sleeps | Mira Sol | Fantasy | Soft and dreamlike |
+| 13 | The Hobbit | J. R. R. Tolkien | Fantasy | Cozy and adventurous |
+| 14 | A Wizard of Earthsea | Ursula K. Le Guin | Fantasy | Mythic and thoughtful |
+| 15 | Howl’s Moving Castle | Diana Wynne Jones | Fantasy | Whimsical and clever |
+| 16 | The Starless Sea | Erin Morgenstern | Fantasy | Dreamy and labyrinthine |
+| 17 | Stardust | Neil Gaiman | Fantasy | Fairy-tale and romantic |
+| 18 | The Lion, the Witch and the Wardrobe | C. S. Lewis | Fantasy | Wintry and wondrous |
+| 19 | The Book of Three | Lloyd Alexander | Fantasy | Brave and adventurous |
+| 20 | The Ocean at the End of the Lane | Neil Gaiman | Fantasy | Eerie and tender |
+| 21 | The Midnight Library | Matt Haig | Fantasy | Reflective and hopeful |
+| 22 | The Book Thief | Markus Zusak | Historical Fiction | Moving and resilient |
+| 23 | The Golden Compass | Philip Pullman | Fantasy | Bold and adventurous |
+| 24 | The Invisible Life of Addie LaRue | V. E. Schwab | Fantasy | Longing and luminous |
+| 25 | Pride and Prejudice | Jane Austen | Classics | Witty and warm |
+| 26 | Little Women | Louisa May Alcott | Classics | Tender and hopeful |
+| 27 | Alice’s Adventures in Wonderland | Lewis Carroll | Fantasy | Whimsical and strange |
+| 28 | Anne of Green Gables | L. M. Montgomery | Classics | Bright and comforting |
+| 29 | Treasure Island | Robert Louis Stevenson | Adventure | Bold and adventurous |
+| 30 | The Time Machine | H. G. Wells | Science Fiction | Inventive and curious |
+| 31 | The Wonderful Wizard of Oz | L. Frank Baum | Fantasy | Colorful and hopeful |
+| 32 | The Wind in the Willows | Kenneth Grahame | Classics | Cozy and playful |
+| 33 | The Call of the Wild | Jack London | Adventure | Wild and stirring |
+| 34 | A Room with a View | E. M. Forster | Classics | Sunlit and reflective |
+| 35 | The Railway Children | E. Nesbit | Classics | Kind and adventurous |
+
+The default sample shelf starts with Whispering Rooms and Before the Coffee Gets Cold as Currently Reading, plus White Nights as Completed.
+
+## 8. Visual design and art direction
+
+### Overall visual identity
+
+The design is a warm, editorial reading room:
+
+- **Tone:** quiet, literary, welcoming, and handcrafted.
+- **Primary colors:** parchment, cream, warm beige, muted sage, dusty rose, ochre, and deep wine.
+- **Primary ink:** dark brown `#392d28`.
+- **Accent / buttons:** wine `#74464a`.
+- **Typography:** Georgia for editorial headings and book titles; Avenir Next, Avenir, Segoe UI, or a system sans-serif for interface text.
+- **Surfaces:** pale paper cards with soft border colors and low-contrast shadows.
+
+### Login-page composition
+
+The login page has a centered, lightly translucent paper card surrounded by an illustrated wall of books. The surrounding wall uses layered gradients, a subtle paper or grain texture, and a soft central glow.
+
+The card includes a small star ornament, eyebrow label, serif Welcome Back heading, italic subtitle, framed fields with icons, quiet account details, and a full-width wine-toned action button.
+
+### Illustrated book wall
+
+There are twelve original covers built with HTML, CSS, and inline SVG rather than external image files:
+
+1. Whispering Rooms
+2. The Pearl
+3. A Perfect Day to Be Alone
+4. Before the Coffee Gets Cold
+5. Sweet Bean Paste
+6. The Secret Garden
+7. Life of a Stupid Man
+8. The Little Prince
+9. If Cats Disappeared from the World
+10. White Nights
+11. Schoolgirl
+12. When the Moon Sleeps
+
+The catalog covers have 2:3 portrait proportions, a left spine, soft physical shadows, a subtle paper texture, and a shared centered illustration area. Each book has an illustration tied to its title or story, with a coordinated muted jacket color. Cards lift gently on hover or keyboard focus, while the original Login wall artwork remains unchanged and separate from the catalog cover system.
+
+### Reader and Admin design
+
+The Reader home uses a spacious editorial grid, soft cards, subdued controls, book-color accents, rounded surfaces, and a calm blend of paper, sage, and warm amber. The Admin dashboard uses the same brand system, with denser catalog-management controls and status areas.
+
+## 9. Responsive behavior
+
+The app starts with a 320px minimum viewport width and includes responsive adjustments around 1800px, 1280px, 1080px, 900px, 720px, 520px, and 390px.
+
+- Large screens show the full book wall around the login card and multi-column Reader and Admin layouts.
+- Mid-sized screens reduce cover sizes and reorganize the wall to protect the central sign-in area.
+- Tablet widths move book groups into tighter grids and reduce navigation spacing.
+- On mobile, the book wall becomes a two-column grid above the sign-in card.
+- Reader, shelf, progress, and Admin catalog areas collapse into fewer columns as space becomes limited.
+- `prefers-reduced-motion` is respected to reduce animated transitions.
+
+## 10. Accessibility and automation support
+
+The interface uses semantic headings, labelled form inputs, buttons, dialogs, accessible names, live-region status messages, visible focus styles, and keyboard-operable controls. Dialogs provide close buttons and confirm/cancel actions when needed.
+
+The project also exposes stable `data-testid` attributes for browser automation. Important examples include:
+
+- Login: `login-form`, `email-input`, `password-input`, `login-submit`, `login-message`
+- Reader discovery: `mood-filter`, `book-sort`, `favorites-filter`, `surprise-book`, `book-card`, `book-details`, `favorite-book`, `save-book`
+- Reader highlights: `book-of-day`, `recently-viewed`, `recently-added`, `suggested-books`
+- Shelf and tracking: `saved-books`, `saved-book`, `book-note`, `reading-progress`, `collection-form`, `reading-goal`, `session-form`, `reading-sessions`, `achievements`, `journal-form`, `journal-entries`, `export-data`, `import-data`, `reset-reader-data`
+- Admin: `book-form`, `book-title`, `book-author`, `book-category`, `book-submit`, `catalog-search`, `catalog-list`, `catalog-item`, `edit-book`, `delete-book`, `reset-demo-data`
+
+## 11. Data and privacy
+
+All state remains on the same browser and local origin. The project stores:
+
+| Local-storage key | Purpose |
+| --- | --- |
+| `read-with-me-books-v3` | Catalog, including custom books |
+| `read-with-me-shelf-v3` | Saved titles and their statuses |
+| `read-with-me-progress-v2` | Reading percentages |
+| `read-with-me-favorites-v1` | Favorite titles |
+| `read-with-me-notes-v1` | Shelf notes |
+| `read-with-me-collections-v1` | Named collections and book assignments |
+| `read-with-me-reading-goal-v1` | Yearly completion target |
+| `read-with-me-reading-sessions-v1` | Reader-entered activity used by the calendar and streaks |
+| `read-with-me-journal-v1` | Private journal entries |
+| `read-with-me-recently-viewed-v1` | Recently opened book details |
+| `read-with-me-completed-at-v1` | Actual completion dates for the yearly goal |
+| `read-with-me-achievements-v1` | Earned milestones |
+| `read-with-me-remembered-email` | Remembered email when Remember Me is selected |
+
+No browser state is shared with another device. Clearing browser storage or using Reset demo catalog changes the local demo state. The application does not send credentials or personal data over a network. LocalStorage and the simulated Admin role are not production security.
+
+## 12. Login and account behavior
+
+- Email is trimmed and lowercased before credential comparison.
+- Email must match a basic address pattern and must be 254 characters or fewer.
+- Password must be at least eight characters and no more than 128 characters in the input.
+- Password visibility has a Show/Hide toggle with matching accessible text.
+- Remember Me persists only the email address when selected.
+- Signing out clears the password field, resets password visibility, clears the status message, and removes the email unless Remember Me is still selected.
+- Standard login failure shows an error and keeps the visitor on the login page.
+- Reader and Admin use different post-login navigation and page content.
+
+## 13. Regression and testing status
+
+`testing-defects.md` is a **historical regression document**, not a list of active issues. It records 23 original login-page cases that have been corrected in the current app. `testing-answer-guide.md` summarizes those regression areas.
+
+Suggested regression checks are:
+
+1. Empty and malformed login inputs.
+2. Email and password boundaries.
+3. Correct and incorrect credentials.
+4. Remember Me persistence.
+5. Keyboard-only sign-in.
+6. Responsive sign-in at narrow widths.
+7. Reader shelf, note, favorite, status, and progress persistence.
+8. Admin add, edit, search, sort, preview, delete, and reset behavior.
+9. Collection, goal, session, calendar, streak, journal, achievement, backup, and import flows in [testing-feature-coverage.md](testing-feature-coverage.md).
+
+## 14. Project file guide
+
+| File | Role |
+| --- | --- |
+| `index.html` | Page structure, login, Reader home, Admin dashboard, About section, footer, dialog, and inline book artwork |
+| `styles.css` | Brand tokens, book-wall art layout, login UI, Reader and Admin components, responsive rules, and accessibility focus styles |
+| `app.js` | Local state, catalog data, rendering, search, filters, shelf and collection actions, progress, sessions, journal, backups, authentication, dialogs, and catalog management |
+| `serve.ps1` | Local loopback development server on port 4173 by default |
+| `README.md` | Short project overview, credentials, run instructions, and automation selector summary |
+| `testing-defects.md` | Resolved login regression history |
+| `testing-answer-guide.md` | Compact testing and automation guide |
+| `testing-feature-coverage.md` | Manual feature checklist and browser-check results |
+
+## 15. Current limitations
+
+- The application is a front-end demo, not production authentication.
+- Preview accounts and Admin permissions are hard-coded demo pairs. Readers can create local demo accounts in this browser, but no account is verified by a server.
+- Data is browser-local and can disappear when storage is cleared.
+- Password recovery is not connected to email. Account creation saves a local demo account in this browser; it does not create an online identity.
+- There is no backend catalog, collaboration, or multi-device synchronization.
+- Backups are tied to the current catalog; missing book references are skipped after the Reader confirms restore.
+- The `mailto:` footer link opens the visitor’s email application; it does not send mail from the site.
+
+## 16. Short project description you can reuse
+
+> Read With Me is a responsive front-end digital library that combines a calm editorial reading-room design with practical library management. Readers can discover, save, organize, track, and journal about books, while an Admin can manage a shared 35-book catalog. The application uses vanilla HTML, CSS, and JavaScript, stores demo state in browser localStorage, and includes stable selectors for browser automation and regression testing.
