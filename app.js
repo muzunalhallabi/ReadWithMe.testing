@@ -25,17 +25,22 @@ const STORAGE = {
   accounts: 'read-with-me-accounts-v1',
   shelf: 'read-with-me-shelf-v3',
   progress: 'read-with-me-progress-v2',
+  pageProgress: 'read-with-me-page-progress-v1',
   favorites: 'read-with-me-favorites-v1',
   notes: 'read-with-me-notes-v1',
   collections: 'read-with-me-collections-v1',
   goal: 'read-with-me-reading-goal-v1',
   sessions: 'read-with-me-reading-sessions-v1',
   journal: 'read-with-me-journal-v1',
+  quotes: 'read-with-me-quotes-v1',
+  statusNotes: 'read-with-me-status-notes-v1',
+  goalPeriod: 'read-with-me-goal-period-v1',
+  preferences: 'read-with-me-preferences-v1',
+  followedShelves: 'read-with-me-followed-shelves-v1',
   reviews: 'read-with-me-book-reviews-v1',
   titleRequests: 'read-with-me-title-requests-v1',
   viewed: 'read-with-me-recently-viewed-v1',
   completed: 'read-with-me-completed-at-v1',
-  achievements: 'read-with-me-achievements-v1',
   rememberedEmail: 'read-with-me-remembered-email'
 };
 
@@ -430,10 +435,13 @@ let books = loadBooks();
 let catalogIds = new Set(books.map((book) => book.id));
 let shelf = readStorage(STORAGE.shelf, readStorage('read-with-me-shelf-v2', null));
 if (!shelf || typeof shelf !== 'object' || Array.isArray(shelf)) shelf = { ...seedShelf };
-shelf = Object.fromEntries(Object.entries(shelf).filter(([id, status]) => catalogIds.has(id) && ['reading', 'want', 'complete'].includes(status)));
+shelf = Object.fromEntries(Object.entries(shelf).filter(([id, status]) => catalogIds.has(id) && ['reading', 'want', 'complete', 'abandoned'].includes(status)));
 let progress = readStorage(STORAGE.progress, readStorage('read-with-me-progress-v1', null));
 if (!progress || typeof progress !== 'object' || Array.isArray(progress)) progress = { ...seedProgress };
   progress = Object.fromEntries(Object.entries(progress).filter(([id, value]) => catalogIds.has(id) && Object.hasOwn(shelf, id) && Number.isFinite(Number(value))).map(([id, value]) => [id, Math.min(100, Math.max(0, Number(value)))]));
+let lastPages = readStorage(STORAGE.pageProgress, {});
+if (!lastPages || typeof lastPages !== 'object' || Array.isArray(lastPages)) lastPages = {};
+lastPages = Object.fromEntries(Object.entries(lastPages).filter(([id, value]) => catalogIds.has(id) && Number.isInteger(Number(value)) && Number(value) >= 1 && Number(value) <= 10000).map(([id, value]) => [id, Number(value)]));
 Object.entries(progress).forEach(([id, value]) => { if (value >= 100) shelf[id] = 'complete'; });
 Object.entries(shelf).forEach(([id, status]) => { if (status === 'complete') progress[id] = 100; });
 let favorites = readStorage(STORAGE.favorites, {});
@@ -447,11 +455,21 @@ if (!Array.isArray(collections)) collections = defaultCollections();
 collections = collections.slice(0, 30).map((collection, index) => ({
   id: String(collection?.id || `collection-${index + 1}`),
   name: String(collection?.name || '').trim().slice(0, 48),
-  books: Array.isArray(collection?.books) ? [...new Set(collection.books.filter((id) => catalogIds.has(id) && Object.hasOwn(shelf, id)))] : []
+  books: Array.isArray(collection?.books) ? [...new Set(collection.books.filter((id) => catalogIds.has(id) && Object.hasOwn(shelf, id)))] : [],
+  color: ['sage', 'rose', 'blue', 'sand'].includes(collection?.color) ? collection.color : 'sage',
+  isPublic: Boolean(collection?.isPublic)
 })).filter((collection, index, list) => collection.name && list.findIndex((item) => item.name.toLocaleLowerCase() === collection.name.toLocaleLowerCase()) === index);
 let readingGoal = Number(readStorage(STORAGE.goal, 24));
 if (!Number.isFinite(readingGoal)) readingGoal = 24;
 readingGoal = Math.min(365, Math.max(1, Math.round(readingGoal)));
+let goalPeriod = readStorage(STORAGE.goalPeriod, 'year');
+if (!['year', 'spring', 'summer', 'autumn', 'winter'].includes(goalPeriod)) goalPeriod = 'year';
+let preferences = readStorage(STORAGE.preferences, {});
+if (!preferences || typeof preferences !== 'object' || Array.isArray(preferences)) preferences = {};
+preferences = { nightMode: Boolean(preferences.nightMode), reminders: Boolean(preferences.reminders) };
+let followedShelves = readStorage(STORAGE.followedShelves, []);
+if (!Array.isArray(followedShelves)) followedShelves = [];
+followedShelves = followedShelves.filter((item) => item && typeof item.name === 'string' && Array.isArray(item.books)).slice(0, 50).map((item) => ({ ...item, id: String(item.id || makeId('follow')) }));
 function isDateKey(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split('-').map(Number);
@@ -476,18 +494,28 @@ journal = journal.filter((entry) => entry && isDateKey(entry.date) && entry.date
   title: String(entry.title).trim().slice(0, 100),
   bookId: catalogIds.has(entry.bookId) ? entry.bookId : '',
   quote: String(entry.quote || '').slice(0, 400),
+  page: Number.isInteger(Number(entry.page)) && Number(entry.page) > 0 ? Math.min(10000, Number(entry.page)) : 0,
+  chapter: String(entry.chapter || '').slice(0, 80),
+  mood: String(entry.mood || '').trim().slice(0, 40),
   body: String(entry.body).trim().slice(0, 2000)
 }));
+let quotes = readStorage(STORAGE.quotes, []);
+if (!Array.isArray(quotes)) quotes = [];
+quotes = quotes.filter((item) => item && typeof item.text === 'string' && item.text.trim() && item.text.length <= 1000 && catalogIds.has(item.bookId) && isDateKey(item.date) && item.date <= dateKey()).map((item) => ({
+  id: String(item.id || makeId('quote')), text: item.text.trim(), bookId: item.bookId, date: item.date,
+  page: Number.isInteger(Number(item.page)) && Number(item.page) > 0 ? Math.min(10000, Number(item.page)) : 0,
+  chapter: String(item.chapter || '').slice(0, 80), collectionId: collections.some((collection) => collection.id === item.collectionId) ? item.collectionId : '',
+  journalId: journal.some((entry) => entry.id === item.journalId) ? item.journalId : ''
+}));
+let statusNotes = readStorage(STORAGE.statusNotes, {});
+if (!statusNotes || typeof statusNotes !== 'object' || Array.isArray(statusNotes)) statusNotes = {};
+statusNotes = Object.fromEntries(Object.entries(statusNotes).filter(([id, entries]) => catalogIds.has(id) && Array.isArray(entries)).map(([id, entries]) => [id, entries.filter((item) => item && ['reading', 'want', 'complete', 'abandoned'].includes(item.status) && isDateKey(item.date) && typeof item.note === 'string').slice(-40).map((item) => ({ status: item.status, date: item.date, note: item.note.slice(0, 180) }))]));
 let recentlyViewed = readStorage(STORAGE.viewed, []);
 if (!Array.isArray(recentlyViewed)) recentlyViewed = [];
 recentlyViewed = recentlyViewed.filter((item) => item && catalogIds.has(item.id) && isDateKey(item.date)).filter((item, index, list) => list.findIndex((view) => view.id === item.id) === index).slice(0, 8);
 let completedAt = readStorage(STORAGE.completed, {});
 if (!completedAt || typeof completedAt !== 'object' || Array.isArray(completedAt)) completedAt = {};
 completedAt = Object.fromEntries(Object.entries(completedAt).filter(([id, date]) => catalogIds.has(id) && isDateKey(date)));
-let achievements = readStorage(STORAGE.achievements, []);
-const achievementIds = ['first-completion', 'five-completions', 'ten-completions', 'first-journal', 'yearly-goal'];
-if (!Array.isArray(achievements)) achievements = [];
-achievements = [...new Set(achievements.filter((id) => achievementIds.includes(id)))];
 let reviews = readStorage(STORAGE.reviews, {});
 if (!reviews || typeof reviews !== 'object' || Array.isArray(reviews)) reviews = {};
 reviews = Object.fromEntries(Object.entries(reviews).filter(([id, item]) => catalogIds.has(id) && item && typeof item === 'object'
@@ -545,10 +573,12 @@ function persistNotes() {
 
 function persistPersonalData() {
   const values = [
-    [STORAGE.shelf, shelf], [STORAGE.progress, progress], [STORAGE.favorites, favorites], [STORAGE.notes, notes],
+    [STORAGE.shelf, shelf], [STORAGE.progress, progress], [STORAGE.pageProgress, lastPages], [STORAGE.favorites, favorites], [STORAGE.notes, notes],
     [STORAGE.collections, collections], [STORAGE.goal, readingGoal], [STORAGE.sessions, sessions],
     [STORAGE.journal, journal], [STORAGE.viewed, recentlyViewed], [STORAGE.completed, completedAt],
-    [STORAGE.achievements, achievements], [STORAGE.reviews, reviews], [STORAGE.titleRequests, titleRequests]
+    [STORAGE.reviews, reviews], [STORAGE.titleRequests, titleRequests],
+    [STORAGE.quotes, quotes], [STORAGE.statusNotes, statusNotes], [STORAGE.goalPeriod, goalPeriod],
+    [STORAGE.preferences, preferences], [STORAGE.followedShelves, followedShelves]
   ];
   const saved = values.map(([key, value]) => writeStorage(key, value)).every(Boolean);
   if (!saved) showToast('Your browser could not save all reading data. Free up storage space and try again.', 'error');
@@ -588,46 +618,25 @@ function recordViewed(bookId) {
   renderRecentlyViewed();
 }
 
-function unlockAchievement(id) {
-  if (!achievementIds.includes(id) || achievements.includes(id)) return;
-  achievements.push(id);
-  writeStorage(STORAGE.achievements, achievements);
-  const labels = {
-    'first-completion': 'First Book Completed',
-    'five-completions': 'Five Books Completed',
-    'ten-completions': 'Ten Books Completed',
-    'first-journal': 'First Journal Entry',
-    'yearly-goal': 'Reading Goal Achieved'
-  };
-  showToast(`Milestone unlocked: ${labels[id]}.`);
-  renderAchievements();
-}
-
-function syncAchievements() {
-  const totalCompleted = Object.keys(completedAt).length;
-  if (totalCompleted >= 1) unlockAchievement('first-completion');
-  if (totalCompleted >= 5) unlockAchievement('five-completions');
-  if (totalCompleted >= 10) unlockAchievement('ten-completions');
-  if (journal.length > 0) unlockAchievement('first-journal');
-  const year = String(new Date().getFullYear());
-  const completedThisYear = Object.values(completedAt).filter((date) => date.startsWith(`${year}-`)).length;
-  if (completedThisYear >= readingGoal) unlockAchievement('yearly-goal');
-}
-
 function recordCompletion(bookId) {
   if (completedAt[bookId]) return;
   completedAt[bookId] = dateKey();
   writeStorage(STORAGE.completed, completedAt);
-  syncAchievements();
 }
 
-function setBookStatus(bookId, status) {
-  if (activeRole !== 'reader' || !catalogIds.has(bookId) || !['reading', 'want', 'complete'].includes(status)) return;
+function setBookStatus(bookId, status, note = '') {
+  if (activeRole !== 'reader' || !catalogIds.has(bookId) || !['reading', 'want', 'complete', 'abandoned'].includes(status)) return;
+  const changed = shelf[bookId] !== status;
+  if (changed) {
+    statusNotes[bookId] ||= [];
+    statusNotes[bookId].push({ status, date: dateKey(), note: String(note || '').trim().slice(0, 180) });
+    statusNotes[bookId] = statusNotes[bookId].slice(-40);
+  }
   shelf[bookId] = status;
   if (status === 'complete') {
     progress[bookId] = 100;
     recordCompletion(bookId);
-  } else if (Number(progress[bookId]) >= 100) progress[bookId] = 0;
+  } else if (Number(progress[bookId]) >= 100) { progress[bookId] = 0; delete lastPages[bookId]; }
   persistPersonalData();
   renderEverything();
 }
@@ -639,8 +648,10 @@ function toggleShelfBook(bookId) {
   if (Object.hasOwn(shelf, bookId)) {
     delete shelf[bookId];
     delete progress[bookId];
+    delete lastPages[bookId];
     delete favorites[bookId];
     delete notes[bookId];
+    delete statusNotes[bookId];
     collections.forEach((collection) => { collection.books = collection.books.filter((id) => id !== bookId); });
     persistPersonalData();
     renderEverything();
@@ -763,14 +774,14 @@ document.querySelectorAll('[data-legal]').forEach((link) => {
 function showBookDetails(book) {
   recordViewed(book.id);
   const shelfStatus = activeRole === 'reader' ? shelf[book.id] : null;
-  const statusLabels = { reading: 'Currently Reading', want: 'Want to Read', complete: 'Completed' };
+  const statusLabels = { reading: 'Currently Reading', want: 'Want to Read', complete: 'Finished', abandoned: 'Abandoned' };
   const details = [
     book.category,
     book.mood,
     book.year && `First published ${book.year}`,
     book.pages && `${book.pages} pages`,
     book.isbn && `ISBN ${book.isbn}`,
-    shelfStatus && `On your shelf: ${statusLabels[shelfStatus]}${shelfStatus === 'reading' ? ` · ${progress[book.id] ?? 0}% complete` : ''}`,
+    shelfStatus && `On your shelf: ${statusLabels[shelfStatus]}${shelfStatus === 'reading' ? ` · ${lastPages[book.id] ? `page ${lastPages[book.id]} · ` : ''}${progress[book.id] ?? 0}% complete` : ''}`,
     activeRole === 'reader' && reviews[book.id]?.rating && `Your rating: ${reviews[book.id].rating} out of 5`
   ].filter(Boolean).join('  ·  ');
   openDialog(book.title, book.description || 'A new story is waiting on these shelves.', { meta: details });
@@ -795,10 +806,17 @@ function renderBookDialogActions(book) {
     const select = document.createElement('select');
     select.dataset.dialogStatus = book.id;
     select.setAttribute('aria-label', `Reading status for ${book.title}`);
-    [['reading', 'Currently Reading'], ['want', 'Want to Read'], ['complete', 'Completed']].forEach(([value, label]) => select.append(new Option(label, value)));
+    [['want', 'Want to read'], ['reading', 'Currently reading'], ['complete', 'Finished'], ['abandoned', 'Abandoned']].forEach(([value, label]) => select.append(new Option(label, value)));
     select.value = shelf[book.id];
     status.append(select);
     actions.append(status);
+    const statusNote = document.createElement('textarea');
+    statusNote.rows = 2;
+    statusNote.maxLength = 180;
+    statusNote.dataset.dialogStatusNote = book.id;
+    statusNote.setAttribute('aria-label', `Private note for changing ${book.title} status`);
+    statusNote.placeholder = 'A short private note about this change (optional)';
+    actions.append(statusNote);
   }
   const favorite = document.createElement('button');
   favorite.type = 'button';
@@ -1085,7 +1103,7 @@ function renderShelf() {
     const select = document.createElement('select');
     select.dataset.shelfStatus = book.id;
     select.setAttribute('aria-label', `Reading status for ${book.title}`);
-    [['reading', 'Currently Reading'], ['want', 'Want to Read'], ['complete', 'Completed']].forEach(([value, label]) => {
+    [['want', 'Want to read'], ['reading', 'Currently reading'], ['complete', 'Finished'], ['abandoned', 'Abandoned']].forEach(([value, label]) => {
       const option = document.createElement('option');
       option.value = value;
       option.textContent = label;
@@ -1093,6 +1111,23 @@ function renderShelf() {
     });
     select.value = shelf[book.id];
     status.append(select);
+    const statusNoteLabel = document.createElement('label');
+    statusNoteLabel.className = 'status-note';
+    statusNoteLabel.textContent = 'A note for this change (optional)';
+    const statusNote = document.createElement('textarea');
+    statusNote.rows = 2;
+    statusNote.maxLength = 180;
+    statusNote.dataset.statusNote = book.id;
+    statusNote.setAttribute('aria-label', `Private note when changing ${book.title} status`);
+    statusNote.placeholder = 'A reason or feeling to remember';
+    statusNoteLabel.append(statusNote);
+    const lastStatusNote = [...(statusNotes[book.id] || [])].reverse().find((item) => item.note);
+    if (lastStatusNote) {
+      const notePreview = document.createElement('small');
+      notePreview.className = 'status-note-preview';
+      notePreview.textContent = `Last note · ${lastStatusNote.note}`;
+      statusNoteLabel.append(notePreview);
+    }
     const noteLabel = document.createElement('label');
     noteLabel.className = 'shelf-note';
     noteLabel.textContent = 'A note for later';
@@ -1129,7 +1164,7 @@ function renderShelf() {
     remove.textContent = 'Remove from shelf';
     remove.setAttribute('aria-label', `Remove ${book.title} from shelf`);
     cardActions.append(details, remove);
-    copy.append(author, title, status, collectionLabel, noteLabel, cardActions);
+    copy.append(author, title, status, statusNoteLabel, collectionLabel, noteLabel, cardActions);
     card.append(cover, copy);
     grid.append(card);
   });
@@ -1170,7 +1205,9 @@ function renderMyReviews() {
     edit.dataset.editReview = book.id;
     edit.textContent = 'Edit review';
     edit.setAttribute('aria-label', `Edit your review of ${book.title}`);
-    article.append(title, author, rating, note, date, edit);
+    const share = document.createElement('button');
+    share.type = 'button'; share.className = 'text-action'; share.dataset.shareReview = book.id; share.textContent = 'Make a share card';
+    article.append(title, author, rating, note, date, edit, share);
     list.append(article);
   });
   document.querySelector('#my-reviews-empty').hidden = entries.length > 0;
@@ -1249,7 +1286,8 @@ function renderCollections() {
   list.replaceChildren();
   collections.forEach((collection) => {
     const card = document.createElement('article');
-    card.className = 'collection-card';
+    card.className = `collection-card collection-${collection.color || 'sage'}`;
+    card.dataset.collectionId = collection.id;
     const heading = document.createElement('div');
     const title = document.createElement('h3');
     title.textContent = collection.name;
@@ -1257,10 +1295,31 @@ function renderCollections() {
     const validBooks = collection.books.filter((id) => Object.hasOwn(shelf, id));
     count.textContent = `${validBooks.length} ${validBooks.length === 1 ? 'book' : 'books'}`;
     heading.append(title, count);
-    const bookNames = document.createElement('p');
-    bookNames.textContent = validBooks.map((id) => books.find((book) => book.id === id)?.title).filter(Boolean).join(' · ') || 'Choose a book from your shelf to add it here.';
+    const bookList = document.createElement('ol');
+    bookList.className = 'collection-book-list';
+    validBooks.forEach((id, index) => {
+      const row = document.createElement('li');
+      const name = document.createElement('span');
+      name.textContent = books.find((book) => book.id === id)?.title || '';
+      const moveUp = document.createElement('button');
+      moveUp.type = 'button'; moveUp.dataset.moveCollectionBook = 'up'; moveUp.dataset.collectionBook = id;
+      moveUp.disabled = index === 0; moveUp.setAttribute('aria-label', `Move ${name.textContent} earlier`); moveUp.textContent = '↑';
+      const moveDown = document.createElement('button');
+      moveDown.type = 'button'; moveDown.dataset.moveCollectionBook = 'down'; moveDown.dataset.collectionBook = id;
+      moveDown.disabled = index === validBooks.length - 1; moveDown.setAttribute('aria-label', `Move ${name.textContent} later`); moveDown.textContent = '↓';
+      row.append(name, moveUp, moveDown); bookList.append(row);
+    });
+    if (!validBooks.length) { const empty = document.createElement('li'); empty.className = 'collection-empty'; empty.textContent = 'Choose a book from your shelf to add it here.'; bookList.append(empty); }
     const actions = document.createElement('div');
     actions.className = 'collection-actions';
+    const theme = document.createElement('label');
+    theme.className = 'collection-theme'; theme.textContent = 'Cover tone';
+    const themeSelect = document.createElement('select'); themeSelect.dataset.collectionTheme = collection.id;
+    [['sage', 'Sage'], ['rose', 'Rose'], ['blue', 'Blue'], ['sand', 'Sand']].forEach(([value, label]) => themeSelect.append(new Option(label, value)));
+    themeSelect.value = collection.color || 'sage'; theme.append(themeSelect);
+    const publicLabel = document.createElement('label'); publicLabel.className = 'collection-public';
+    const publicToggle = document.createElement('input'); publicToggle.type = 'checkbox'; publicToggle.checked = Boolean(collection.isPublic); publicToggle.dataset.collectionPublic = collection.id;
+    publicLabel.append(publicToggle, document.createTextNode(' Shareable'));
     const rename = document.createElement('button');
     rename.type = 'button';
     rename.className = 'secondary-action';
@@ -1272,8 +1331,8 @@ function renderCollections() {
     remove.dataset.deleteCollection = collection.id;
     remove.textContent = 'Delete';
     remove.setAttribute('aria-label', `Delete ${collection.name} collection`);
-    actions.append(rename, remove);
-    card.append(heading, bookNames, actions);
+    actions.append(theme, publicLabel, rename, remove);
+    card.append(heading, bookList, actions);
     list.append(card);
   });
 }
@@ -1372,13 +1431,30 @@ function renderSuggestions() {
   const target = document.querySelector('#suggested-books');
   target.replaceChildren();
   if (!books.length) return;
-  const today = dateKey().replaceAll('-', '');
-  const seed = [...today].reduce((value, digit) => value * 10 + Number(digit), 0);
-  const preferred = books.filter((book) => !Object.hasOwn(shelf, book.id) && !recentlyViewed.some((view) => view.id === book.id));
-  const candidates = preferred.length ? preferred : books;
-  const count = Math.min(3, candidates.length);
+  const now = new Date();
+  const season = now.getMonth() >= 2 && now.getMonth() <= 4 ? 'spring' : now.getMonth() >= 5 && now.getMonth() <= 7 ? 'summer' : now.getMonth() >= 8 && now.getMonth() <= 10 ? 'autumn' : 'winter';
+  const hour = now.getHours();
+  const moment = hour < 11 ? 'morning' : hour >= 18 ? 'evening' : 'afternoon';
+  document.querySelector('#suggestion-context').textContent = `A ${season} ${moment}, with a few ideas shaped by your shelf and reading moods.`;
+  const liked = books.filter((book) => (reviews[book.id]?.rating || 0) >= 4 || favorites[book.id] || book.id === currentReadingId);
+  const preferredMoods = [...new Set(liked.map((book) => book.mood).filter(Boolean))];
+  const preferredCategories = [...new Set(liked.flatMap((book) => book.categories || []))];
+  const seasonalWords = { winter: ['winter', 'wintry', 'snow', 'night', 'cozy', 'warm'], spring: ['spring', 'green', 'garden', 'hopeful', 'bloom', 'fresh'], summer: ['summer', 'sun', 'adventure', 'bright', 'wonder'], autumn: ['autumn', 'fall', 'reflective', 'thoughtful', 'quiet', 'leaves'] }[season];
+  const momentWords = moment === 'evening' ? ['night', 'dream', 'cozy', 'soft', 'quiet', 'gentle'] : moment === 'morning' ? ['hopeful', 'bright', 'fresh', 'wonder'] : ['curious', 'adventure', 'thoughtful'];
+  const candidates = books.filter((book) => !['want', 'reading', 'complete', 'abandoned'].includes(shelf[book.id]));
+  const ranked = candidates.map((book) => {
+    const moodMatch = preferredMoods.some((mood) => mood.toLocaleLowerCase() === (book.mood || '').toLocaleLowerCase());
+    const categoryMatch = (book.categories || []).some((category) => preferredCategories.includes(category));
+    const reviewSignal = reviews[book.id]?.rating || 0;
+    const moodText = (book.mood || '').toLocaleLowerCase();
+    const seasonalMatch = seasonalWords.some((word) => moodText.includes(word));
+    const momentMatch = momentWords.some((word) => moodText.includes(word));
+    return { book, score: (moodMatch ? 4 : 0) + (categoryMatch ? 2 : 0) + reviewSignal * 0.2 + (seasonalMatch ? 1.5 : 0) + (momentMatch ? 1 : 0) + (recentlyViewed.some((view) => view.id === book.id) ? -1 : 0) };
+  }).sort((a, b) => b.score - a.score || a.book.title.localeCompare(b.book.title));
+  const candidatesToShow = ranked.length ? ranked : books.map((book) => ({ book, score: 0 }));
+  const count = Math.min(3, candidatesToShow.length);
   for (let offset = 0; offset < count; offset += 1) {
-    const book = candidates[(seed + offset) % candidates.length];
+    const book = candidatesToShow[offset].book;
     const card = document.createElement('article');
     card.className = 'suggestion-card';
     const cover = createBookCover(book);
@@ -1412,6 +1488,10 @@ function renderContinueCard() {
   const target = document.querySelector('#reader-continue-card');
   target.replaceChildren();
   const book = books.find((item) => item.id === currentReadingId);
+  const reminder = document.querySelector('#page-reminder');
+  reminder.hidden = !(preferences.reminders && book && ((progress[book.id] || 0) > 0 || lastPages[book.id]));
+  const page = book ? (lastPages[book.id] || (book.pages ? Math.round((progress[book.id] || 0) * Number(book.pages) / 100) : 0)) : 0;
+  if (!reminder.hidden) reminder.textContent = page ? `You left off around page ${page}${book.pages ? ` of ${book.pages}` : ''} in “${book.title}”.` : `You left off at ${progress[book.id]}% in “${book.title}”.`;
   if (!book) {
     const empty = document.createElement('div');
     empty.className = 'continue-empty';
@@ -1436,7 +1516,8 @@ function renderContinueCard() {
   const title = document.createElement('b');
   title.textContent = book.title;
   const byline = document.createElement('small');
-  byline.textContent = `${book.author} · ${progress[book.id] ?? 0}% complete`;
+  const currentPage = lastPages[book.id] || (book.pages ? Math.round((progress[book.id] || 0) * Number(book.pages) / 100) : 0);
+  byline.textContent = `${book.author} · ${currentPage ? `page ${currentPage}${book.pages ? ` of ${book.pages}` : ''}` : `${progress[book.id] ?? 0}% complete`}`;
   const track = document.createElement('span');
   track.className = 'goal-track';
   const fill = document.createElement('span');
@@ -1451,40 +1532,57 @@ function renderContinueCard() {
   target.append(button);
 }
 
+function goalRange() {
+  const now = new Date(); const year = now.getFullYear(); const month = now.getMonth();
+  if (goalPeriod === 'year') return [`${year}-01-01`, `${year + 1}-01-01`, String(year)];
+  const startMonth = { spring: 2, summer: 5, autumn: 8, winter: 11 }[goalPeriod] ?? 2;
+  let startYear = year;
+  if (goalPeriod === 'winter') startYear = month <= 1 ? year - 1 : year;
+  else if (month >= startMonth + 3) startYear = year + 1;
+  const start = `${startYear}-${String(startMonth + 1).padStart(2, '0')}-01`;
+  const endYear = goalPeriod === 'winter' ? startYear + 1 : startYear;
+  const endMonth = goalPeriod === 'winter' ? 2 : startMonth + 3;
+  const end = `${endYear}-${String(endMonth + 1).padStart(2, '0')}-01`;
+  const label = goalPeriod === 'winter' ? `winter ${startYear}–${endYear}` : `${goalPeriod} ${startYear}`;
+  return [start, end, label];
+}
+
+function renderReadingSummaries() {
+  const target = document.querySelector('#reading-summaries');
+  target.replaceChildren();
+  const today = new Date();
+  const weekStart = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6);
+  const weekKey = dateKey(weekStart);
+  const monthKey = dateKey(new Date(today.getFullYear(), today.getMonth(), 1));
+  const summarize = (label, predicate) => {
+    const selected = sessions.filter((session) => predicate(session.date));
+    const minutes = selected.reduce((sum, session) => sum + session.minutes, 0);
+    const pages = selected.reduce((sum, session) => sum + session.pages, 0);
+    const card = document.createElement('article'); card.className = 'reading-summary';
+    const title = document.createElement('span'); title.textContent = label;
+    const value = document.createElement('b'); value.textContent = `${selected.length} ${selected.length === 1 ? 'session' : 'sessions'}`;
+    const detail = document.createElement('small'); detail.textContent = `${minutes} minutes${pages ? ` · ${pages} pages` : ''}`;
+    card.append(title, value, detail); target.append(card);
+  };
+  summarize('Past seven days', (date) => date >= weekKey && date <= dateKey());
+  summarize('This month', (date) => date >= monthKey && date <= dateKey());
+}
+
 function renderProgressFeatures() {
-  const goalYear = new Date().getFullYear();
-  const completeThisYear = Object.values(completedAt).filter((date) => date.startsWith(`${goalYear}-`)).length;
-  const fraction = Math.min(1, completeThisYear / readingGoal);
-  document.querySelector('#goal-completed').textContent = String(completeThisYear);
+  const [start, end, label] = goalRange();
+  const completeInPeriod = Object.values(completedAt).filter((date) => date >= start && date < end).length;
+  const fraction = Math.min(1, completeInPeriod / readingGoal);
+  document.querySelector('#goal-completed').textContent = String(completeInPeriod);
   document.querySelector('#goal-target-label').textContent = String(readingGoal);
-  document.querySelector('#goal-year').textContent = String(goalYear);
+  document.querySelector('#goal-year').textContent = label;
   document.querySelector('#goal-target').value = String(readingGoal);
+  document.querySelector('#goal-period').value = goalPeriod;
+  document.querySelector('label[for="goal-target"]').textContent = `Books in ${label}`;
   document.querySelector('#goal-fill').style.width = `${fraction * 100}%`;
   const track = document.querySelector('.goal-track[role="progressbar"]');
   track.setAttribute('aria-valuemax', String(readingGoal));
-  track.setAttribute('aria-valuenow', String(Math.min(readingGoal, completeThisYear)));
-  const uniqueDays = new Set(sessions.map((session) => session.date));
-  const sortedDays = [...uniqueDays].sort();
-  let longest = 0;
-  let run = 0;
-  let previousOrdinal = null;
-  sortedDays.forEach((day) => {
-    const [year, month, date] = day.split('-').map(Number);
-    const currentOrdinal = Date.UTC(year, month - 1, date) / 86400000;
-    const gap = previousOrdinal === null ? 1 : currentOrdinal - previousOrdinal;
-    run = gap === 1 ? run + 1 : 1;
-    longest = Math.max(longest, run);
-    previousOrdinal = currentOrdinal;
-  });
-  let cursor = new Date();
-  if (!uniqueDays.has(dateKey(cursor))) cursor.setDate(cursor.getDate() - 1);
-  let currentStreak = 0;
-  while (uniqueDays.has(dateKey(cursor))) {
-    currentStreak += 1;
-    cursor.setDate(cursor.getDate() - 1);
-  }
-  document.querySelector('#current-streak').textContent = String(currentStreak);
-  document.querySelector('#longest-streak').textContent = String(longest);
+  track.setAttribute('aria-valuenow', String(Math.min(readingGoal, completeInPeriod)));
+  renderReadingSummaries();
   renderReadingCalendar();
   renderSessionHistory();
   renderSessionBookOptions();
@@ -1583,33 +1681,6 @@ function renderSessionHistory() {
   });
 }
 
-function renderAchievements() {
-  const list = document.querySelector('#achievement-list');
-  list.replaceChildren();
-  const definitions = [
-    ['first-completion', 'First Book Completed', 'Finish your first book in this reading room.'],
-    ['five-completions', 'Five Books Completed', 'Complete five different books.'],
-    ['ten-completions', 'Ten Books Completed', 'Complete ten different books.'],
-    ['first-journal', 'First Journal Entry', 'Save your first reading journal entry.'],
-    ['yearly-goal', 'Reading Goal Achieved', 'Reach your yearly book target.']
-  ];
-  definitions.forEach(([id, titleText, descriptionText]) => {
-    const unlocked = achievements.includes(id);
-    const card = document.createElement('article');
-    card.className = `achievement-card${unlocked ? ' is-unlocked' : ''}`;
-    const mark = document.createElement('span');
-    mark.className = 'achievement-mark';
-    mark.setAttribute('aria-hidden', 'true');
-    mark.textContent = unlocked ? '✦' : '·';
-    const title = document.createElement('b');
-    title.textContent = titleText;
-    const detail = document.createElement('small');
-    detail.textContent = unlocked ? 'Unlocked' : descriptionText;
-    card.append(mark, title, detail);
-    list.append(card);
-  });
-}
-
 function renderJournal() {
   const list = document.querySelector('#journal-entries');
   list.replaceChildren();
@@ -1649,11 +1720,156 @@ function renderJournal() {
     remove.className = 'delete-action';
     remove.dataset.deleteJournal = entry.id;
     remove.textContent = 'Delete';
-    actions.append(edit, remove);
+    const share = document.createElement('button');
+    share.type = 'button'; share.className = 'text-action'; share.dataset.shareJournal = entry.id; share.textContent = 'Make a share card';
+    actions.append(edit, share, remove);
+    if (entry.page || entry.chapter || entry.mood) {
+      const meta = document.createElement('small'); meta.className = 'journal-entry-meta';
+      meta.textContent = [entry.page && `p. ${entry.page}`, entry.chapter, entry.mood].filter(Boolean).join(' · ');
+      card.append(meta);
+    }
     card.append(body, actions);
     list.append(card);
   });
 }
+
+function downloadShareCard(title, text, byline) {
+  const xml = (value) => String(value || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;');
+  const lines = String(text || '').match(/.{1,46}(?:\s|$)/g) || [String(text || '')];
+  const visible = lines.slice(0, 8).map((line, index) => `<tspan x="72" dy="${index ? 34 : 0}">${xml(line.trim())}</tspan>`).join('');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350"><rect width="1080" height="1350" fill="#f5eee2"/><rect x="42" y="42" width="996" height="1266" rx="12" fill="none" stroke="#c9b99f" stroke-width="2"/><circle cx="900" cy="190" r="88" fill="#dce4d7"/><circle cx="900" cy="190" r="52" fill="#f5eee2"/><text x="72" y="160" fill="#63746a" font-family="Georgia,serif" font-size="28" letter-spacing="6">READ WITH ME · THE READING ROOM</text><text x="72" y="420" fill="#453c32" font-family="Georgia,serif" font-size="46" font-style="italic">${visible}</text><path d="M72 850h180" stroke="#a77b58" stroke-width="3"/><text x="72" y="925" fill="#453c32" font-family="Georgia,serif" font-size="34">${xml(title)}</text><text x="72" y="985" fill="#777064" font-family="Arial,sans-serif" font-size="24">${xml(byline)}</text><text x="72" y="1220" fill="#8a7966" font-family="Georgia,serif" font-size="22">A thought kept close.</text></svg>`;
+  const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a'); link.href = url; link.download = `reading-room-card-${dateKey()}.svg`;
+  document.body.append(link); link.click(); link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('Your share card is ready to save or send.');
+}
+
+function quoteEntries() {
+  const journalQuotes = journal.filter((entry) => entry.quote).map((entry) => ({
+    id: `journal-${entry.id}`, text: entry.quote, bookId: entry.bookId, date: entry.date, page: entry.page,
+    chapter: entry.chapter, collectionId: '', journalId: entry.id, source: 'Journal'
+  }));
+  const standalone = quotes.filter((quote) => !journalQuotes.some((entry) => entry.text === quote.text && entry.bookId === quote.bookId && entry.page === quote.page)).map((quote) => ({ ...quote, source: 'Saved passage' }));
+  return [...journalQuotes, ...standalone];
+}
+
+function renderQuotes() {
+  const list = document.querySelector('#quotes-list');
+  if (!list) return;
+  const bookFilter = document.querySelector('#quote-filter-book');
+  const collectionFilter = document.querySelector('#quote-filter-collection');
+  const priorBook = bookFilter.value || 'all'; const priorCollection = collectionFilter.value || 'all';
+  bookFilter.replaceChildren(new Option('All books', 'all'));
+  books.slice().sort((a, b) => a.title.localeCompare(b.title)).forEach((book) => bookFilter.append(new Option(book.title, book.id)));
+  collectionFilter.replaceChildren(new Option('All collections', 'all'));
+  collections.forEach((collection) => collectionFilter.append(new Option(collection.name, collection.id)));
+  if ([...bookFilter.options].some((option) => option.value === priorBook)) bookFilter.value = priorBook;
+  if ([...collectionFilter.options].some((option) => option.value === priorCollection)) collectionFilter.value = priorCollection;
+  const term = document.querySelector('#quote-filter-search').value.trim().toLocaleLowerCase();
+  const entries = quoteEntries().filter((quote) => (bookFilter.value === 'all' || quote.bookId === bookFilter.value)
+    && (collectionFilter.value === 'all' || quote.collectionId === collectionFilter.value)
+    && (!term || `${quote.text} ${books.find((book) => book.id === quote.bookId)?.title || ''} ${quote.chapter || ''}`.toLocaleLowerCase().includes(term)))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  list.replaceChildren();
+  entries.forEach((entry) => {
+    const article = document.createElement('article'); article.className = 'saved-quote';
+    const quote = document.createElement('blockquote'); quote.textContent = entry.text;
+    const book = books.find((item) => item.id === entry.bookId);
+    const source = document.createElement('p'); source.className = 'saved-quote-source';
+    source.textContent = [book?.title, entry.page && `p. ${entry.page}`, entry.chapter, readableDate(entry.date), entry.source].filter(Boolean).join(' · ');
+    article.append(quote, source);
+    if (entry.journalId) {
+      const link = document.createElement('button'); link.type = 'button'; link.className = 'text-action'; link.dataset.openJournalQuote = entry.journalId; link.textContent = 'Open journal page'; article.append(link);
+    }
+    if (entry.source === 'Saved passage') {
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'delete-action'; remove.dataset.deleteQuote = entry.id; remove.textContent = 'Remove passage'; article.append(remove);
+    }
+    if (entry.collectionId) { const group = collections.find((item) => item.id === entry.collectionId); if (group) { const tag = document.createElement('small'); tag.className = 'quote-collection-tag'; tag.textContent = group.name; article.append(tag); } }
+    list.append(article);
+  });
+  document.querySelector('#quotes-empty').hidden = entries.length > 0;
+  const quoteBook = document.querySelector('#quote-book');
+  const quoteCollection = document.querySelector('#quote-collection');
+  const quoteJournal = document.querySelector('#quote-journal');
+  const selectedBook = quoteBook.value; const selectedCollection = quoteCollection.value; const selectedJournal = quoteJournal.value;
+  quoteBook.replaceChildren(new Option('Choose a book', ''));
+  books.slice().sort((a, b) => a.title.localeCompare(b.title)).forEach((book) => quoteBook.append(new Option(`${book.title} — ${book.author}`, book.id)));
+  quoteCollection.replaceChildren(new Option('No collection', ''));
+  collections.forEach((collection) => quoteCollection.append(new Option(collection.name, collection.id)));
+  quoteJournal.replaceChildren(new Option('No journal entry', ''));
+  journal.forEach((entry) => quoteJournal.append(new Option(`${readableDate(entry.date)} · ${entry.title}`, entry.id)));
+  if (catalogIds.has(selectedBook)) quoteBook.value = selectedBook;
+  if (collections.some((item) => item.id === selectedCollection)) quoteCollection.value = selectedCollection;
+  if (journal.some((item) => item.id === selectedJournal)) quoteJournal.value = selectedJournal;
+}
+
+function renderTimeline() {
+  const list = document.querySelector('#reading-timeline');
+  if (!list) return;
+  const events = [
+    ...Object.entries(completedAt).map(([bookId, date]) => ({ id: `book-${bookId}`, type: 'book', date, book: books.find((item) => item.id === bookId) })).filter((item) => item.book),
+    ...journal.map((entry) => ({ id: `journal-${entry.id}`, type: 'journal', date: entry.date, entry, book: books.find((item) => item.id === entry.bookId) }))
+  ];
+  const yearFilter = document.querySelector('#timeline-year'); const priorYear = yearFilter.value || 'all';
+  const years = [...new Set(events.map((item) => item.date.slice(0, 4)))].sort().reverse();
+  yearFilter.replaceChildren(new Option('Every year', 'all'), ...years.map((year) => new Option(year, year)));
+  if (years.includes(priorYear)) yearFilter.value = priorYear;
+  const moodFilter = document.querySelector('#timeline-mood'); const priorMood = moodFilter.value || 'all';
+  const moods = [...new Set(events.map((item) => item.type === 'journal' ? (item.entry.mood || item.book?.mood) : item.book?.mood).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  moodFilter.replaceChildren(new Option('Every mood', 'all'), ...moods.map((mood) => new Option(mood, mood)));
+  if (moods.includes(priorMood)) moodFilter.value = priorMood;
+  const filtered = events.filter((item) => {
+    const mood = item.type === 'journal' ? (item.entry.mood || item.book?.mood) : item.book?.mood;
+    return (yearFilter.value === 'all' || item.date.startsWith(yearFilter.value)) && (moodFilter.value === 'all' || mood === moodFilter.value);
+  }).sort((a, b) => b.date.localeCompare(a.date));
+  list.replaceChildren();
+  filtered.forEach((item) => {
+    const article = document.createElement('article'); article.className = `timeline-entry timeline-${item.type}`;
+    const date = document.createElement('time'); date.textContent = readableDate(item.date);
+    const title = document.createElement('h3'); title.textContent = item.type === 'book' ? `Finished ${item.book.title}` : item.entry.title;
+    const detail = document.createElement('p'); detail.textContent = item.type === 'book' ? `${item.book.author} · ${item.book.mood}` : [item.book?.title, item.entry.mood || item.book?.mood, item.entry.body].filter(Boolean).join(' · ');
+    article.append(date, title, detail); list.append(article);
+  });
+  document.querySelector('#timeline-empty').hidden = filtered.length > 0;
+  const selectedYear = yearFilter.value === 'all' ? String(new Date().getFullYear()) : yearFilter.value;
+  const completed = events.filter((item) => item.type === 'book' && item.date.startsWith(selectedYear));
+  const entries = events.filter((item) => item.type === 'journal' && item.date.startsWith(selectedYear));
+  const sessionsInYear = sessions.filter((item) => item.date.startsWith(selectedYear));
+  const totalMinutes = sessionsInYear.reduce((sum, item) => sum + item.minutes, 0);
+  const reflection = document.querySelector('#yearly-reflection');
+  reflection.replaceChildren();
+  const heading = document.createElement('h3'); heading.textContent = `${selectedYear}, in reading`;
+  const copy = document.createElement('p'); copy.textContent = `${completed.length} ${completed.length === 1 ? 'book' : 'books'} finished · ${entries.length} journal ${entries.length === 1 ? 'page' : 'pages'} · ${totalMinutes} minutes spent with books.`;
+  reflection.append(heading, copy);
+}
+
+function renderFollowedShelves() {
+  const list = document.querySelector('#followed-shelves');
+  if (!list) return;
+  list.replaceChildren();
+  followedShelves.forEach((shelf) => {
+    const card = document.createElement('article'); card.className = 'followed-shelf';
+    const title = document.createElement('b'); title.textContent = shelf.name;
+    card.dataset.followedShelf = shelf.id;
+    card.append(title);
+    (shelf.collections || [{ name: 'Books', books: shelf.books }]).forEach((collection) => {
+      const group = document.createElement('section'); group.className = `followed-collection collection-${collection.color || 'sage'}`;
+      const heading = document.createElement('h4'); heading.textContent = collection.name;
+      const bookList = document.createElement('p'); bookList.textContent = collection.books.map((item) => `${item.title}${item.author ? ` — ${item.author}` : ''}`).join(' · ');
+      group.append(heading, bookList); card.append(group);
+    });
+    const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'text-action'; remove.dataset.unfollowShelf = shelf.id; remove.textContent = 'Remove shared shelf';
+    card.append(remove); list.append(card);
+  });
+}
+
+document.querySelector('#followed-shelves').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-unfollow-shelf]');
+  if (!button) return;
+  followedShelves = followedShelves.filter((item) => item.id !== button.dataset.unfollowShelf);
+  persistPersonalData(); renderFollowedShelves(); showToast('Shared shelf removed from your list.');
+});
 
 function makeReaderStat(label, value, note) {
   const card = document.createElement('article');
@@ -1672,9 +1888,13 @@ function renderReaderProgress() {
   const grid = document.querySelector('#reader-progress-grid');
   const reading = books.filter((book) => shelf[book.id] === 'reading');
   const completed = books.filter((book) => shelf[book.id] === 'complete').length;
+  const toRead = books.filter((book) => shelf[book.id] === 'want').length;
+  const abandoned = books.filter((book) => shelf[book.id] === 'abandoned').length;
   grid.replaceChildren(
-    makeReaderStat('Books completed', completed, 'On your saved shelf'),
-    makeReaderStat('Currently reading', reading.length, 'Stories in progress')
+    makeReaderStat('Books finished', completed, 'On your saved shelf'),
+    makeReaderStat('Currently reading', reading.length, 'Stories in progress'),
+    makeReaderStat('Want to read', toRead, 'Waiting for another day'),
+    makeReaderStat('Set aside', abandoned, 'Books you chose to leave')
   );
   reading.forEach((book) => {
     const value = progress[book.id] ?? 0;
@@ -1704,7 +1924,15 @@ function renderReaderProgress() {
     track.append(fill);
     const author = document.createElement('small');
     author.textContent = book.author;
-    card.append(heading, slider, track, author);
+    const pageLabel = document.createElement('label'); pageLabel.className = 'progress-page-label'; pageLabel.textContent = 'Last page';
+    const pageInput = document.createElement('input'); pageInput.type = 'number'; pageInput.min = '1'; pageInput.max = String(book.pages || 10000);
+    pageInput.placeholder = book.pages ? `of ${book.pages}` : 'Page';
+    pageInput.value = String(lastPages[book.id] || (book.pages ? Math.round(value * Number(book.pages) / 100) || '' : ''));
+    pageInput.dataset.progressPage = book.id; pageInput.setAttribute('aria-label', `Last page read in ${book.title}`); pageLabel.append(pageInput);
+    const statusNoteLabel = document.createElement('label'); statusNoteLabel.className = 'status-note progress-status-note'; statusNoteLabel.textContent = 'A note for this change (optional)';
+    const statusNote = document.createElement('textarea'); statusNote.rows = 2; statusNote.maxLength = 180; statusNote.dataset.progressStatusNote = book.id;
+    statusNote.setAttribute('aria-label', `Private note when finishing ${book.title}`); statusNote.placeholder = 'A thought to keep beside this book'; statusNoteLabel.append(statusNote);
+    card.append(heading, slider, track, author, pageLabel, statusNoteLabel);
     grid.append(card);
   });
 
@@ -1836,8 +2064,10 @@ function renderEverything() {
   renderRecentlyAdded();
   renderSuggestions();
   renderProgressFeatures();
-  renderAchievements();
   renderJournal();
+  renderQuotes();
+  renderTimeline();
+  renderFollowedShelves();
   renderAdminReading();
   renderAdminCatalog();
   updateBookPreview();
@@ -1847,7 +2077,10 @@ renderEverything();
 renderBookShowcases();
 resetJournalForm();
 document.querySelector('#session-date').value = dateKey();
-syncAchievements();
+document.querySelector('#quote-date').value = dateKey();
+document.querySelector('#night-mode').checked = preferences.nightMode;
+document.querySelector('#gentle-reminders').checked = preferences.reminders;
+document.documentElement.classList.toggle('night-mode', preferences.nightMode);
 document.querySelector('#reader-search').addEventListener('input', () => { currentPage = 1; updateFeaturedBooks(); });
 document.querySelector('#reader-mood').addEventListener('change', (event) => { activeMood = event.target.value; currentPage = 1; updateFeaturedBooks(); });
 document.querySelector('#reader-sort').addEventListener('change', () => { currentPage = 1; renderFeaturedBooks(); });
@@ -1887,6 +2120,13 @@ document.querySelector('#surprise-me').addEventListener('click', () => {
   const card = choices[Math.floor(Math.random() * choices.length)];
   const book = books.find((item) => item.id === card.dataset.bookId);
   if (book) showBookDetails(book);
+});
+
+document.querySelector('#surprise-to-read').addEventListener('click', () => {
+  if (activeRole !== 'reader') { navigateTo('login'); return; }
+  const toRead = books.filter((book) => shelf[book.id] === 'want');
+  if (!toRead.length) { openDialog('Your To-Read shelf is empty', 'Save a story to your Want to read shelf, and it will be here when you want a gentle nudge.'); return; }
+  showBookDetails(toRead[Math.floor(Math.random() * toRead.length)]);
 });
 
 document.querySelector('#title-request-form').addEventListener('submit', (event) => {
@@ -1976,7 +2216,8 @@ document.querySelector('#saved-grid').addEventListener('change', (event) => {
   }
   const select = event.target.closest('[data-shelf-status]');
   if (!select) return;
-  setBookStatus(select.dataset.shelfStatus, select.value);
+  const noteInput = document.querySelector(`[data-status-note="${select.dataset.shelfStatus}"]`);
+  setBookStatus(select.dataset.shelfStatus, select.value, noteInput?.value || '');
   showToast('Reading status updated.');
 });
 document.querySelector('#saved-grid').addEventListener('click', (event) => {
@@ -1990,13 +2231,15 @@ document.querySelector('#saved-grid').addEventListener('click', (event) => {
   if (!button) return;
   const book = books.find((item) => item.id === button.dataset.removeSaved);
   if (!book) return;
-  openDialog(`Remove ${book.title} from your shelf?`, 'This also clears its progress, favorite, collection assignment, and shelf note in this browser. Journal entries stay in place.', {
+  openDialog(`Remove ${book.title} from your shelf?`, 'This also clears its progress, favorite, collection assignment, shelf note, and status notes in this browser. Journal entries stay in place.', {
     confirmLabel: 'Remove book',
     action: () => {
       delete shelf[book.id];
       delete progress[book.id];
+      delete lastPages[book.id];
       delete favorites[book.id];
       delete notes[book.id];
+      delete statusNotes[book.id];
       collections.forEach((collection) => { collection.books = collection.books.filter((id) => id !== book.id); });
       persistPersonalData();
       renderEverything();
@@ -2021,14 +2264,36 @@ document.querySelector('#collection-form').addEventListener('submit', (event) =>
     showToast('You can keep up to 30 collections in this reading room.', 'error');
     return;
   }
-  collections.push({ id: makeId('collection'), name: name.slice(0, 48), books: [] });
+  collections.push({ id: makeId('collection'), name: name.slice(0, 48), books: [], color: 'sage', isPublic: false });
   input.value = '';
   persistPersonalData();
   renderEverything();
   showToast(`${name} collection created.`);
 });
 
+document.querySelector('#collections-list').addEventListener('change', (event) => {
+  const theme = event.target.closest('[data-collection-theme]');
+  const publicToggle = event.target.closest('[data-collection-public]');
+  const collection = collections.find((item) => item.id === (theme?.dataset.collectionTheme || publicToggle?.dataset.collectionPublic));
+  if (!collection) return;
+  if (theme) collection.color = theme.value;
+  if (publicToggle) collection.isPublic = publicToggle.checked;
+  persistPersonalData(); renderCollections();
+  showToast(publicToggle ? (collection.isPublic ? 'This collection is marked shareable.' : 'This collection is private again.') : 'Collection cover tone updated.');
+});
+
 document.querySelector('#collections-list').addEventListener('click', (event) => {
+  const moveButton = event.target.closest('[data-move-collection-book]');
+  if (moveButton) {
+    const card = moveButton.closest('[data-collection-id]');
+    const collection = collections.find((item) => item.id === card?.dataset.collectionId);
+    const index = collection?.books.indexOf(moveButton.dataset.collectionBook) ?? -1;
+    if (index < 0) return;
+    const target = moveButton.dataset.moveCollectionBook === 'up' ? index - 1 : index + 1;
+    if (target < 0 || target >= collection.books.length) return;
+    [collection.books[index], collection.books[target]] = [collection.books[target], collection.books[index]];
+    persistPersonalData(); renderCollections(); return;
+  }
   const renameButton = event.target.closest('[data-rename-collection]');
   if (renameButton) {
     const collection = collections.find((item) => item.id === renameButton.dataset.renameCollection);
@@ -2060,6 +2325,7 @@ document.querySelector('#collections-list').addEventListener('click', (event) =>
     confirmLabel: 'Delete collection',
     action: () => {
       collections = collections.filter((item) => item.id !== collection.id);
+      quotes = quotes.map((item) => item.collectionId === collection.id ? { ...item, collectionId: '' } : item);
       persistPersonalData();
       renderEverything();
       showToast(`${collection.name} collection deleted.`);
@@ -2073,7 +2339,14 @@ document.querySelector('#reader-progress-grid').addEventListener('input', (event
   const id = slider.dataset.progressFor;
   const value = Number(slider.value);
   progress[id] = value;
+  const progressBook = books.find((book) => book.id === id);
+  if (progressBook?.pages) {
+    lastPages[id] = Math.round(value * Number(progressBook.pages) / 100);
+    const pageInput = slider.closest('.reader-progress-card').querySelector('[data-progress-page]');
+    if (pageInput) pageInput.value = String(lastPages[id] || '');
+  }
   persistProgress();
+  writeStorage(STORAGE.pageProgress, lastPages);
   const progressCard = slider.closest('.reader-progress-card');
   progressCard.querySelector('[data-progress-output]').textContent = `${value}%`;
   progressCard.querySelector('[data-progress-fill]').style.width = `${value}%`;
@@ -2082,14 +2355,23 @@ document.querySelector('#reader-progress-grid').addEventListener('input', (event
   const adminRow = [...document.querySelectorAll('#admin-reading-list article')].find((item) => item.querySelector('b')?.textContent === books.find((book) => book.id === id)?.title);
   if (adminRow) adminRow.querySelector('small').textContent = `${books.find((book) => book.id === id).author} · ${value}% complete`;
   if (value === 100) {
-    shelf[id] = 'complete';
-    persistShelf();
-    recordCompletion(id);
-    renderEverything();
-    showToast('Book marked completed.');
+    setBookStatus(id, 'complete', slider.closest('.reader-progress-card').querySelector('[data-progress-status-note]')?.value || '');
+    showToast('Book marked finished.');
   }
 });
 document.querySelector('#reader-progress-grid').addEventListener('change', (event) => {
+  const pageInput = event.target.closest('[data-progress-page]');
+  if (pageInput) {
+    const id = pageInput.dataset.progressPage; const book = books.find((item) => item.id === id);
+    const page = pageInput.value ? Number(pageInput.value) : 0;
+    if (pageInput.value && (!Number.isInteger(page) || page < 1 || page > Number(book?.pages || 10000))) { showToast('Enter a valid page number.', 'error'); return; }
+    if (page) lastPages[id] = page; else delete lastPages[id];
+    if (book?.pages && page) {
+      progress[id] = Math.min(100, Math.round(page / Number(book.pages) * 100));
+      if (progress[id] >= 100) { setBookStatus(id, 'complete', pageInput.closest('.reader-progress-card').querySelector('[data-progress-status-note]')?.value || ''); showToast('Book marked finished.'); return; }
+    }
+    persistPersonalData(); renderEverything(); showToast(page ? `Last page updated to ${page}.` : 'Last page cleared.'); return;
+  }
   const slider = event.target.closest('[data-progress-for]');
   if (slider && Number(slider.value) < 100) showToast('Reading progress updated.');
 });
@@ -2171,7 +2453,8 @@ document.querySelector('#dialog-book-actions').addEventListener('change', (event
   const select = event.target.closest('[data-dialog-status]');
   if (!select) return;
   const id = select.dataset.dialogStatus;
-  setBookStatus(id, select.value);
+  const statusNote = document.querySelector(`[data-dialog-status-note="${id}"]`);
+  setBookStatus(id, select.value, statusNote?.value || '');
   const book = books.find((item) => item.id === id);
   if (book) showBookDetails(book);
   showToast('Reading status updated.');
@@ -2185,11 +2468,16 @@ document.querySelector('#goal-form').addEventListener('submit', (event) => {
     return;
   }
   readingGoal = target;
+  goalPeriod = document.querySelector('#goal-period').value;
   persistPersonalData();
-  syncAchievements();
   renderProgressFeatures();
-  renderAchievements();
-  showToast('Your yearly reading goal has been saved.');
+  showToast('Your reading intention has been saved.');
+});
+
+document.querySelector('#goal-period').addEventListener('change', (event) => {
+  goalPeriod = event.target.value;
+  persistPersonalData();
+  renderProgressFeatures();
 });
 
 document.querySelector('#calendar-previous').addEventListener('click', () => {
@@ -2213,6 +2501,12 @@ document.querySelector('#session-form').addEventListener('submit', (event) => {
     return;
   }
   sessions.push({ id: makeId('session'), bookId, date, minutes, pages, reflection: document.querySelector('#session-reflection').value.trim().slice(0, 240) });
+  if (pages && date === dateKey()) {
+    const book = books.find((item) => item.id === bookId);
+    const startPage = lastPages[bookId] || (book?.pages ? Math.round((progress[bookId] || 0) * Number(book.pages) / 100) : 0);
+    lastPages[bookId] = Math.min(Number(book?.pages || 10000), startPage + pages);
+    if (book?.pages) progress[bookId] = Math.min(99, Math.round(lastPages[bookId] / Number(book.pages) * 100));
+  }
   const saved = persistPersonalData();
   if (!saved) return;
   document.querySelector('#session-form').reset();
@@ -2227,7 +2521,7 @@ document.querySelector('#session-history').addEventListener('click', (event) => 
   const session = sessions.find((item) => item.id === remove.dataset.deleteSession);
   if (!session) return;
   const book = books.find((item) => item.id === session.bookId);
-  openDialog('Remove this reading session?', 'This removes the session from your reading history, calendar, and streak count.', {
+  openDialog('Remove this reading session?', 'This removes the session from your reading history and calendar.', {
     confirmLabel: 'Remove session',
     action: () => {
       sessions = sessions.filter((item) => item.id !== session.id);
@@ -2242,6 +2536,7 @@ function resetJournalForm() {
   document.querySelector('#journal-form').reset();
   document.querySelector('#journal-entry-id').value = '';
   document.querySelector('#journal-entry-date').value = dateKey();
+  document.querySelector('#journal-prompt-text').hidden = true;
   document.querySelector('#journal-form-title').textContent = 'Write a new entry';
   document.querySelector('#journal-form-eyebrow').textContent = 'A FRESH PAGE';
   document.querySelector('#journal-submit').textContent = 'Save journal entry';
@@ -2260,19 +2555,73 @@ document.querySelector('#journal-form').addEventListener('submit', (event) => {
     showToast('Add a title, reflection, and valid date before saving.', 'error');
     return;
   }
-  const entry = { id: id || makeId('journal'), date, title: title.slice(0, 100), bookId, quote: quote.slice(0, 400), body: body.slice(0, 2000) };
+  const pageInput = document.querySelector('#journal-entry-page').value;
+  const page = pageInput ? Number(pageInput) : 0;
+  if (pageInput && (!Number.isInteger(page) || page < 1 || page > 10000)) { showToast('Choose a valid page number.', 'error'); return; }
+  const entry = { id: id || makeId('journal'), date, title: title.slice(0, 100), bookId, quote: quote.slice(0, 400), page, chapter: document.querySelector('#journal-entry-chapter').value.trim().slice(0, 80), mood: document.querySelector('#journal-entry-mood').value.trim().slice(0, 40), body: body.slice(0, 2000) };
   const wasNew = !id;
   if (wasNew) journal.push(entry);
   else journal = journal.map((item) => item.id === id ? entry : item);
   if (!persistPersonalData()) return;
-  if (wasNew) syncAchievements();
   resetJournalForm();
   renderEverything();
   showToast(wasNew ? 'Journal entry saved.' : 'Journal entry updated.');
 });
 
 document.querySelector('#journal-cancel').addEventListener('click', resetJournalForm);
+document.querySelector('#journal-prompt').addEventListener('click', () => {
+  const prompts = [
+    'What did this book help you notice today?',
+    'Which image or idea followed you after you stopped reading?',
+    'Did a character or passage change how you saw something familiar?',
+    'Where did you pause, and what made you stay there?',
+    'What would you like to carry from these pages into tomorrow?'
+  ];
+  const prompt = document.querySelector('#journal-prompt-text');
+  prompt.textContent = prompts[Math.floor(Math.random() * prompts.length)]; prompt.hidden = false;
+});
+
+document.querySelector('#quote-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const text = document.querySelector('#quote-text').value.trim();
+  const bookId = document.querySelector('#quote-book').value;
+  const date = document.querySelector('#quote-date').value;
+  const pageInput = document.querySelector('#quote-page').value;
+  const page = pageInput ? Number(pageInput) : 0;
+  if (!text || text.length > 1000 || !catalogIds.has(bookId) || !isDateKey(date) || date > dateKey() || (pageInput && (!Number.isInteger(page) || page < 1 || page > 10000))) {
+    showToast('Check the passage, book, date, and page before saving.', 'error'); return;
+  }
+  quotes.push({ id: makeId('quote'), text, bookId, date, page, chapter: document.querySelector('#quote-chapter').value.trim().slice(0, 80), collectionId: document.querySelector('#quote-collection').value, journalId: document.querySelector('#quote-journal').value });
+  if (!persistPersonalData()) return;
+  document.querySelector('#quote-form').reset(); document.querySelector('#quote-date').value = dateKey();
+  renderQuotes(); showToast('Passage saved to your commonplace book.');
+});
+
+['#quote-filter-book', '#quote-filter-collection'].forEach((selector) => document.querySelector(selector).addEventListener('change', renderQuotes));
+document.querySelector('#quote-filter-search').addEventListener('input', renderQuotes);
+document.querySelector('#quotes-list').addEventListener('click', (event) => {
+  const remove = event.target.closest('[data-delete-quote]');
+  if (remove) {
+    const quote = quotes.find((item) => item.id === remove.dataset.deleteQuote);
+    if (!quote) return;
+    openDialog('Remove this saved passage?', 'It will be taken out of your Quotes view.', { confirmLabel: 'Remove passage', action: () => { quotes = quotes.filter((item) => item.id !== quote.id); persistPersonalData(); renderQuotes(); showToast('Passage removed.'); } });
+    return;
+  }
+  const open = event.target.closest('[data-open-journal-quote]');
+  if (!open) return;
+  const entry = journal.find((item) => item.id === open.dataset.openJournalQuote);
+  if (entry) { navigateTo('journal'); window.setTimeout(() => document.querySelector(`[data-edit-journal="${entry.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); }
+});
+document.querySelector('#timeline-year').addEventListener('change', renderTimeline);
+document.querySelector('#timeline-mood').addEventListener('change', renderTimeline);
+
 document.querySelector('#journal-entries').addEventListener('click', (event) => {
+  const share = event.target.closest('[data-share-journal]');
+  if (share) {
+    const entry = journal.find((item) => item.id === share.dataset.shareJournal);
+    if (entry) downloadShareCard(entry.title, entry.quote || entry.body, [books.find((book) => book.id === entry.bookId)?.title, readableDate(entry.date)].filter(Boolean).join(' · '));
+    return;
+  }
   const edit = event.target.closest('[data-edit-journal]');
   if (edit) {
     const entry = journal.find((item) => item.id === edit.dataset.editJournal);
@@ -2282,6 +2631,9 @@ document.querySelector('#journal-entries').addEventListener('click', (event) => 
     document.querySelector('#journal-entry-title').value = entry.title;
     document.querySelector('#journal-entry-book').value = entry.bookId;
     document.querySelector('#journal-entry-quote').value = entry.quote;
+    document.querySelector('#journal-entry-page').value = entry.page || '';
+    document.querySelector('#journal-entry-chapter').value = entry.chapter || '';
+    document.querySelector('#journal-entry-mood').value = entry.mood || '';
     document.querySelector('#journal-entry-body').value = entry.body;
     document.querySelector('#journal-form-title').textContent = `Edit “${entry.title}”`;
     document.querySelector('#journal-form-eyebrow').textContent = 'TURN BACK A PAGE';
@@ -2299,6 +2651,7 @@ document.querySelector('#journal-entries').addEventListener('click', (event) => 
     confirmLabel: 'Delete entry',
     action: () => {
       journal = journal.filter((item) => item.id !== entry.id);
+      quotes = quotes.map((item) => item.journalId === entry.id ? { ...item, journalId: '' } : item);
       persistPersonalData();
       renderEverything();
       showToast('Journal entry deleted.');
@@ -2311,7 +2664,7 @@ function exportReaderData() {
     app: 'Read With Me',
     schemaVersion: 1,
     exportedAt: new Date().toISOString(),
-    data: { shelf, progress, favorites, notes, collections, goal: readingGoal, sessions, journal, recentlyViewed, completedAt, achievements, reviews, titleRequests }
+    data: { shelf, progress, pageProgress: lastPages, favorites, notes, collections, goal: readingGoal, goalPeriod, sessions, journal, quotes, statusNotes, preferences, followedShelves, recentlyViewed, completedAt, reviews, titleRequests }
   };
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -2323,6 +2676,129 @@ function exportReaderData() {
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   showToast('Your reading data backup is ready.');
+}
+
+function downloadFile(name, content, type) {
+  const blob = new Blob([content], { type }); const url = URL.createObjectURL(blob); const link = document.createElement('a');
+  link.href = url; link.download = name; document.body.append(link); link.click(); link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportMarkdown() {
+  const lines = ['# My Reading Room', '', '## My shelf', ''];
+  books.filter((book) => Object.hasOwn(shelf, book.id)).forEach((book) => {
+    const status = { want: 'Want to read', reading: 'Currently reading', complete: 'Finished', abandoned: 'Abandoned' }[shelf[book.id]];
+    lines.push(`### ${book.title}`, `By ${book.author} · ${status}`, '');
+    if (notes[book.id]) lines.push(`> ${notes[book.id]}`, '');
+    if (reviews[book.id]?.text) lines.push(reviews[book.id].text, '');
+  });
+  lines.push('## Reading journal', '');
+  [...journal].sort((a, b) => b.date.localeCompare(a.date)).forEach((entry) => {
+    lines.push(`### ${entry.title} — ${readableDate(entry.date)}`, '');
+    if (entry.bookId) lines.push(`_With ${books.find((book) => book.id === entry.bookId)?.title || 'a book'}_`, '');
+    if (entry.quote) lines.push(`> ${entry.quote}`, '');
+    lines.push(entry.body, '');
+  });
+  downloadFile(`reading-room-${dateKey()}.md`, lines.join('\n'), 'text/markdown;charset=utf-8');
+  showToast('Your shelf and journal are ready as Markdown.');
+}
+
+function printPages() {
+  const escape = (value) => String(value || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  const entryMarkup = [...journal].sort((a, b) => b.date.localeCompare(a.date)).map((entry) => `<article><small>${escape(readableDate(entry.date))}</small><h2>${escape(entry.title)}</h2>${entry.quote ? `<blockquote>${escape(entry.quote)}</blockquote>` : ''}<p>${escape(entry.body)}</p></article>`).join('');
+  const blankPages = Array.from({ length: 3 }, (_, index) => `<section class="blank"><h2>A page for reading</h2><p>Date ____________________ &nbsp;&nbsp; Book ____________________</p><p>What stayed with me?</p><div></div><p>A line to keep</p><div></div></section>`).join('');
+  const printWindow = window.open('', '_blank', 'width=850,height=700');
+  if (!printWindow) { showToast('Allow a new window to print your journal pages.', 'error'); return; }
+  printWindow.document.write(`<!doctype html><html><head><title>Reading Room journal</title><style>body{font:16px Georgia,serif;color:#40382f;max-width:720px;margin:48px auto;line-height:1.7}h1{font-size:32px}article,.blank{break-inside:avoid;border-top:1px solid #cbbba2;padding:24px 0}blockquote{font-style:italic;color:#765a46}.blank{break-before:page;min-height:850px}.blank div{height:220px;border-bottom:1px solid #d9cdbb}@media print{body{margin:0 auto}}</style></head><body><h1>My Reading Room</h1><p>Journal pages, kept close.</p>${entryMarkup}${blankPages}<script>window.onload=()=>window.print()<\/script></body></html>`);
+  printWindow.document.close();
+}
+
+function printReadingRoom() {
+  const escape = (value) => String(value || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  const shelfMarkup = books.filter((book) => Object.hasOwn(shelf, book.id)).map((book) => {
+    const status = { want: 'Want to read', reading: 'Currently reading', complete: 'Finished', abandoned: 'Abandoned' }[shelf[book.id]];
+    const review = reviews[book.id]?.text ? `<blockquote>${escape(reviews[book.id].text)}</blockquote>` : '';
+    return `<article><h2>${escape(book.title)}</h2><small>${escape(book.author)} · ${status}</small>${notes[book.id] ? `<p>${escape(notes[book.id])}</p>` : ''}${review}</article>`;
+  }).join('');
+  const journalMarkup = [...journal].sort((a, b) => b.date.localeCompare(a.date)).map((entry) => `<article><small>${escape(readableDate(entry.date))}</small><h2>${escape(entry.title)}</h2>${entry.quote ? `<blockquote>${escape(entry.quote)}</blockquote>` : ''}<p>${escape(entry.body)}</p></article>`).join('');
+  const printWindow = window.open('', '_blank', 'width=850,height=700');
+  if (!printWindow) { showToast('Allow a new window to save your Reading Room as a PDF.', 'error'); return; }
+  printWindow.document.write(`<!doctype html><html><head><title>My Reading Room</title><style>body{font:16px Georgia,serif;color:#40382f;max-width:720px;margin:48px auto;line-height:1.7}h1{font-size:32px}h2{font-size:20px;margin-bottom:3px}article{break-inside:avoid;border-top:1px solid #cbbba2;padding:18px 0}small{color:#817465}blockquote{font-style:italic;color:#765a46}section{break-before:page}@media print{body{margin:0 auto}}</style></head><body><h1>My Reading Room</h1><p>${escape(activeAccountName || 'A reader')} · ${dateKey()}</p><h2>My shelf</h2>${shelfMarkup || '<p>No books saved yet.</p>'}<section><h1>Reading journal</h1>${journalMarkup || '<p>No journal pages yet.</p>'}</section><script>window.onload=()=>window.print()<\/script></body></html>`);
+  printWindow.document.close();
+}
+
+function parseCsv(text) {
+  const rows = []; let row = []; let field = ''; let quoted = false;
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index];
+    if (quoted && char === '"' && text[index + 1] === '"') { field += '"'; index += 1; }
+    else if (char === '"') quoted = !quoted;
+    else if (char === ',' && !quoted) { row.push(field); field = ''; }
+    else if ((char === '\n' || char === '\r') && !quoted) {
+      if (char === '\r' && text[index + 1] === '\n') index += 1;
+      row.push(field); if (row.some((value) => value.trim())) rows.push(row); row = []; field = '';
+    } else field += char;
+  }
+  row.push(field); if (row.some((value) => value.trim())) rows.push(row);
+  return rows;
+}
+
+async function importGoodreadsCsv(file) {
+  if (!file || file.size > 8_000_000) throw new Error('Choose a Goodreads CSV smaller than 8 MB.');
+  const rows = parseCsv(await file.text());
+  if (rows.length < 2) throw new Error('This CSV does not contain any book rows.');
+  const headers = rows.shift().map((value) => value.replace(/^\uFEFF/, '').trim().toLocaleLowerCase());
+  const col = (name) => headers.indexOf(name.toLocaleLowerCase());
+  if (col('title') < 0 || col('author') < 0) throw new Error('The CSV needs Title and Author columns.');
+  let importedCount = 0;
+  rows.forEach((values) => {
+    const get = (name) => { const index = col(name); return index < 0 ? '' : String(values[index] || '').trim(); };
+    const title = get('title'); const author = get('author'); if (!title || !author) return;
+    let book = books.find((item) => item.title.toLocaleLowerCase() === title.toLocaleLowerCase() && item.author.toLocaleLowerCase() === author.toLocaleLowerCase());
+    if (!book) {
+      let id = slugify(`${title}-${author}`) || makeId('imported-book');
+      while (catalogIds.has(id)) id = `${id}-imported`;
+      book = normalizeBook({ id, title, author, category: 'Imported', categories: ['imported'], mood: 'A story to return to', description: 'Imported from a personal Goodreads reading list.', year: get('original publication year'), pages: get('number of pages'), custom: true });
+      if (!book) return;
+      books.push(book); catalogIds.add(book.id);
+    }
+    const statusValue = get('exclusive shelf').toLocaleLowerCase().replaceAll('_', '-').replaceAll(' ', '-');
+    const status = ['currently-reading', 'reading'].includes(statusValue) ? 'reading' : statusValue === 'read' ? 'complete' : statusValue === 'abandoned' ? 'abandoned' : 'want';
+    shelf[book.id] = status;
+    if (status === 'complete') {
+      progress[book.id] = 100;
+      const rawDate = get('date read'); const parsed = rawDate ? new Date(rawDate) : new Date();
+      completedAt[book.id] = !Number.isNaN(parsed.getTime()) && dateKey(parsed) <= dateKey() ? dateKey(parsed) : dateKey();
+    } else if (status === 'reading') progress[book.id] = progress[book.id] || 0;
+    const rating = Number(get('my rating'));
+    const reviewText = get('my review');
+    if (Number.isInteger(rating) && rating >= 1 && rating <= 5 || reviewText) reviews[book.id] = { rating: Number.isInteger(rating) && rating >= 1 && rating <= 5 ? rating : 0, text: reviewText.slice(0, 1000), updatedAt: dateKey() };
+    importedCount += 1;
+  });
+  if (!importedCount) throw new Error('No usable book rows were found in this CSV.');
+  persistBooks(); persistPersonalData(); renderEverything();
+  showToast(`${importedCount} Goodreads ${importedCount === 1 ? 'book was' : 'books were'} brought onto your shelf.`);
+}
+
+function exportPublicShelves() {
+  const shared = collections.filter((item) => item.isPublic).map((collection) => ({
+    name: collection.name, color: collection.color,
+    books: collection.books.map((id) => books.find((book) => book.id === id)).filter(Boolean).map((book) => ({ title: book.title, author: book.author, mood: book.mood }))
+  }));
+  if (!shared.length) { showToast('Mark a collection shareable before exporting a shelf.', 'error'); return; }
+  downloadFile(`reading-room-shelf-${dateKey()}.json`, JSON.stringify({ app: 'Read With Me Public Shelves', schemaVersion: 1, name: activeAccountName || 'A reader', collections: shared }, null, 2), 'application/json');
+  showToast('Your selected public shelves are ready to share.');
+}
+
+async function followSharedShelf(file) {
+  if (!file || file.size > 2_000_000) throw new Error('Choose a shared shelf file smaller than 2 MB.');
+  const data = JSON.parse(await file.text());
+  if (data?.app !== 'Read With Me Public Shelves' || data.schemaVersion !== 1 || !Array.isArray(data.collections)) throw new Error('This is not a Reading Room public shelf file.');
+  const collections = data.collections.filter((item) => item && typeof item.name === 'string' && Array.isArray(item.books)).map((item) => ({
+    name: item.name.slice(0, 48), color: ['sage', 'rose', 'blue', 'sand'].includes(item.color) ? item.color : 'sage', books: item.books.filter((book) => book && typeof book.title === 'string').slice(0, 100).map((book) => ({ title: book.title.slice(0, 120), author: String(book.author || '').slice(0, 100) }))
+  }));
+  if (!collections.length) throw new Error('The shared shelf has no collections.');
+  followedShelves = [{ id: makeId('follow'), name: String(data.name || 'A reader').slice(0, 60), collections, books: collections.flatMap((item) => item.books) }, ...followedShelves].slice(0, 50);
+  persistPersonalData(); renderFollowedShelves(); showToast('You are now keeping this shared shelf nearby.');
 }
 
 function normalizeBackup(backup) {
@@ -2354,7 +2830,7 @@ function normalizeBackup(backup) {
   });
   clean.shelf = {};
   for (const [id, status] of Object.entries(requireMap(data.shelf, 'shelf'))) {
-    if (!['reading', 'want', 'complete'].includes(status)) throw new Error('A shelf status is not valid.');
+    if (!['reading', 'want', 'complete', 'abandoned'].includes(status)) throw new Error('A shelf status is not valid.');
     if (catalogIds.has(id)) clean.shelf[id] = status;
     else clean.skippedReferences += 1;
   }
@@ -2370,6 +2846,12 @@ function normalizeBackup(backup) {
     else clean.skippedReferences += 1;
   }
   Object.entries(clean.shelf).forEach(([id, status]) => { if (status === 'complete') clean.progress[id] = 100; });
+  clean.pageProgress = {};
+  const sourcePageProgress = data.pageProgress === undefined ? {} : requireMap(data.pageProgress, 'page progress');
+  for (const [id, value] of Object.entries(sourcePageProgress)) {
+    if (!Number.isInteger(Number(value)) || Number(value) < 1 || Number(value) > 10000) throw new Error('A last page value is not valid.');
+    if (catalogIds.has(id)) clean.pageProgress[id] = Number(value); else clean.skippedReferences += 1;
+  }
   clean.favorites = {};
   for (const [id, value] of Object.entries(requireMap(data.favorites, 'favorites'))) {
     if (value !== true && value !== false) throw new Error('A favorite value is not valid.');
@@ -2398,11 +2880,15 @@ function normalizeBackup(backup) {
       clean.skippedReferences += 1;
       return false;
     });
-    clean.collections.push({ id: item.id, name, books: [...new Set(validBooks)] });
+    clean.collections.push({ id: item.id, name, color: ['sage', 'rose', 'blue', 'sand'].includes(item.color) ? item.color : 'sage', isPublic: Boolean(item.isPublic), books: [...new Set(validBooks)] });
   });
   const goal = Number(data.goal);
   if (!Number.isInteger(goal) || goal < 1 || goal > 365) throw new Error('The yearly reading goal must be from 1 to 365.');
   clean.goal = goal;
+  clean.goalPeriod = ['year', 'spring', 'summer', 'autumn', 'winter'].includes(data.goalPeriod) ? data.goalPeriod : 'year';
+  clean.preferences = data.preferences && typeof data.preferences === 'object' && !Array.isArray(data.preferences)
+    ? { nightMode: Boolean(data.preferences.nightMode), reminders: Boolean(data.preferences.reminders) } : { nightMode: false, reminders: false };
+  clean.followedShelves = Array.isArray(data.followedShelves) ? data.followedShelves.filter((item) => item && typeof item.name === 'string' && Array.isArray(item.books)).slice(0, 50).map((item) => ({ ...item, id: String(item.id || makeId('follow')), name: item.name.slice(0, 60) })) : [];
   if (!Array.isArray(data.sessions) || data.sessions.length > 5000) throw new Error('The reading session list is not valid.');
   clean.sessions = data.sessions.filter((item) => {
     if (!item || !isDateKey(item.date) || item.date > dateKey() || !Number.isInteger(Number(item.minutes)) || Number(item.minutes) < 1 || Number(item.minutes) > 1440 || !Number.isInteger(Number(item.pages || 0)) || Number(item.pages || 0) < 0 || Number(item.pages || 0) > 10000 || String(item.reflection || '').length > 240) throw new Error('A reading session is not valid.');
@@ -2414,8 +2900,22 @@ function normalizeBackup(backup) {
     if (!item || !isDateKey(item.date) || item.date > dateKey() || !String(item.title || '').trim() || String(item.title).length > 100 || !String(item.body || '').trim() || String(item.body).length > 2000 || String(item.quote || '').length > 400) throw new Error('A journal entry is not valid.');
     let bookId = item.bookId || '';
     if (bookId && !catalogIds.has(bookId)) { clean.skippedReferences += 1; bookId = ''; }
-    return { id: String(item.id || makeId('journal')), date: item.date, title: String(item.title).trim(), bookId, quote: String(item.quote || ''), body: String(item.body).trim() };
+    return { id: String(item.id || makeId('journal')), date: item.date, title: String(item.title).trim(), bookId, quote: String(item.quote || ''), page: Number.isInteger(Number(item.page)) && Number(item.page) > 0 ? Number(item.page) : 0, chapter: String(item.chapter || '').slice(0, 80), mood: String(item.mood || '').slice(0, 40), body: String(item.body).trim() };
   });
+  const sourceQuotes = data.quotes === undefined ? [] : data.quotes;
+  if (!Array.isArray(sourceQuotes) || sourceQuotes.length > 10000) throw new Error('The saved passages list is not valid.');
+  clean.quotes = sourceQuotes.filter((item) => {
+    if (!item || typeof item.text !== 'string' || !item.text.trim() || item.text.length > 1000 || !isDateKey(item.date) || item.date > dateKey() || !Number.isInteger(Number(item.page || 0)) || Number(item.page || 0) < 0 || Number(item.page || 0) > 10000) throw new Error('A saved passage is not valid.');
+    if (!catalogIds.has(item.bookId)) { clean.skippedReferences += 1; return false; }
+    return true;
+  }).map((item) => ({ id: String(item.id || makeId('quote')), text: item.text.trim(), bookId: item.bookId, date: item.date, page: Number(item.page || 0), chapter: String(item.chapter || '').slice(0, 80), collectionId: clean.collections.some((collection) => collection.id === item.collectionId) ? item.collectionId : '', journalId: clean.journal.some((entry) => entry.id === item.journalId) ? item.journalId : '' }));
+  clean.statusNotes = {};
+  const sourceStatusNotes = data.statusNotes === undefined ? {} : requireMap(data.statusNotes, 'status notes');
+  for (const [id, entries] of Object.entries(sourceStatusNotes)) {
+    if (!Array.isArray(entries)) throw new Error('A book status note list is not valid.');
+    if (!catalogIds.has(id)) { clean.skippedReferences += entries.length; continue; }
+    clean.statusNotes[id] = entries.filter((item) => item && ['reading', 'want', 'complete', 'abandoned'].includes(item.status) && isDateKey(item.date) && typeof item.note === 'string' && item.note.length <= 180).slice(-40);
+  }
   if (!Array.isArray(data.recentlyViewed) || data.recentlyViewed.length > 8) throw new Error('The recently viewed list is not valid.');
   clean.recentlyViewed = data.recentlyViewed.filter((item) => {
     if (!item || !isDateKey(item.date) || item.date > dateKey() || typeof item.id !== 'string') throw new Error('A recently viewed record is not valid.');
@@ -2428,12 +2928,30 @@ function normalizeBackup(backup) {
     if (catalogIds.has(id)) clean.completedAt[id] = date;
     else clean.skippedReferences += 1;
   }
-  if (!Array.isArray(data.achievements) || data.achievements.some((id) => !achievementIds.includes(id))) throw new Error('The achievement list is not valid.');
-  clean.achievements = [...new Set(data.achievements)];
   return clean;
 }
 
 document.querySelector('#export-data').addEventListener('click', exportReaderData);
+document.querySelector('#export-markdown').addEventListener('click', exportMarkdown);
+document.querySelector('#export-pdf').addEventListener('click', printReadingRoom);
+document.querySelector('#print-journal').addEventListener('click', printPages);
+document.querySelector('#goodreads-import').addEventListener('change', async (event) => {
+  const file = event.target.files?.[0]; event.target.value = '';
+  try { if (file) await importGoodreadsCsv(file); } catch (error) { showToast(error instanceof Error ? error.message : 'The Goodreads file could not be read.', 'error'); }
+});
+document.querySelector('#export-public-shelf').addEventListener('click', exportPublicShelves);
+document.querySelector('#follow-shelf-import').addEventListener('change', async (event) => {
+  const file = event.target.files?.[0]; event.target.value = '';
+  try { if (file) await followSharedShelf(file); } catch (error) { showToast(error instanceof Error ? error.message : 'This shelf file could not be read.', 'error'); }
+});
+document.querySelector('#night-mode').addEventListener('change', (event) => {
+  preferences.nightMode = event.target.checked; document.documentElement.classList.toggle('night-mode', preferences.nightMode);
+  persistPersonalData(); showToast(preferences.nightMode ? 'Night mode is on.' : 'Night mode is off.');
+});
+document.querySelector('#gentle-reminders').addEventListener('change', (event) => {
+  preferences.reminders = event.target.checked; persistPersonalData(); renderContinueCard();
+  showToast(preferences.reminders ? 'Your page reminder will be here when you return.' : 'Page reminders are off.');
+});
 document.querySelector('#import-data').addEventListener('change', async (event) => {
   const file = event.target.files?.[0];
   event.target.value = '';
@@ -2445,20 +2963,24 @@ document.querySelector('#import-data').addEventListener('change', async (event) 
     openDialog('Replace reading data?', `This backup contains a shelf, goals, collections, reading sessions, and journal entries. It will replace the current personal reading data.${skipped ? ` ${skipped} reference${skipped === 1 ? ' could not be matched' : 's could not be matched'} to this catalog and shelf and will be skipped.` : ''}`, {
       confirmLabel: 'Restore backup',
       action: () => {
-        const previous = { shelf, progress, favorites, notes, collections, readingGoal, sessions, journal, recentlyViewed, completedAt, achievements, reviews, titleRequests };
-        ({ shelf, progress, favorites, notes, collections, readingGoal: readingGoal, sessions, journal, recentlyViewed, completedAt, achievements, reviews, titleRequests } = {
+        const previous = { shelf, progress, lastPages, favorites, notes, collections, readingGoal, goalPeriod, sessions, journal, quotes, statusNotes, preferences, followedShelves, recentlyViewed, completedAt, reviews, titleRequests };
+        ({ shelf, progress, lastPages, favorites, notes, collections, readingGoal: readingGoal, goalPeriod, sessions, journal, quotes, statusNotes, preferences, followedShelves, recentlyViewed, completedAt, reviews, titleRequests } = {
           shelf: imported.shelf, progress: imported.progress, favorites: imported.favorites, notes: imported.notes,
-          collections: imported.collections, readingGoal: imported.goal, sessions: imported.sessions, journal: imported.journal,
-          recentlyViewed: imported.recentlyViewed, completedAt: imported.completedAt, achievements: imported.achievements,
+          lastPages: imported.pageProgress,
+          collections: imported.collections, readingGoal: imported.goal, goalPeriod: imported.goalPeriod, sessions: imported.sessions, journal: imported.journal,
+          quotes: imported.quotes, statusNotes: imported.statusNotes, preferences: imported.preferences, followedShelves: imported.followedShelves,
+          recentlyViewed: imported.recentlyViewed, completedAt: imported.completedAt,
           reviews: imported.reviews, titleRequests: imported.titleRequests
         });
         if (!persistPersonalData()) {
-          ({ shelf, progress, favorites, notes, collections, readingGoal, sessions, journal, recentlyViewed, completedAt, achievements, reviews, titleRequests } = previous);
+          ({ shelf, progress, lastPages, favorites, notes, collections, readingGoal, goalPeriod, sessions, journal, quotes, statusNotes, preferences, followedShelves, recentlyViewed, completedAt, reviews, titleRequests } = previous);
           persistPersonalData();
           renderEverything();
           return;
         }
-        syncAchievements();
+        document.querySelector('#night-mode').checked = preferences.nightMode;
+        document.querySelector('#gentle-reminders').checked = preferences.reminders;
+        document.documentElement.classList.toggle('night-mode', preferences.nightMode);
         renderEverything();
         showToast('Reading data backup restored.');
       }
@@ -2469,25 +2991,33 @@ document.querySelector('#import-data').addEventListener('change', async (event) 
 });
 
 document.querySelector('#reset-reader-data').addEventListener('click', () => {
-  openDialog('Clear your personal reading data?', 'This removes your shelf, progress, favorites, notes, private reviews, title suggestions, collections, reading goal, sessions, journal entries, and reading history from this browser. The book catalog stays in place.', {
+  openDialog('Clear your personal reading data?', 'This removes your shelf, progress, favorites, notes, private reviews, title suggestions, collections, reading intentions, sessions, journal pages, saved passages, shared shelves, and reading history from this browser. The book catalog stays in place.', {
     confirmLabel: 'Clear reading data',
     action: () => {
       shelf = {};
       progress = {};
+      lastPages = {};
       favorites = {};
       notes = {};
       collections = defaultCollections();
       readingGoal = 24;
+      goalPeriod = 'year';
       sessions = [];
       journal = [];
+      quotes = [];
+      statusNotes = {};
+      followedShelves = [];
+      preferences = { nightMode: false, reminders: false };
       recentlyViewed = [];
       completedAt = {};
-      achievements = [];
       reviews = {};
       titleRequests = [];
       persistPersonalData();
       resetJournalForm();
       document.querySelector('#shelf-search').value = '';
+      document.querySelector('#night-mode').checked = false;
+      document.querySelector('#gentle-reminders').checked = false;
+      document.documentElement.classList.remove('night-mode');
       renderEverything();
       showToast('Your personal reading data was cleared.');
     }
@@ -2503,7 +3033,7 @@ function setNavigation(mode) {
   headerAccountName.textContent = activeAccountName || (mode === 'admin' ? 'Admin' : 'Reader');
   headerAccountAvatar.textContent = (activeAccountName || (mode === 'admin' ? 'Admin' : 'Reader')).charAt(0).toLocaleUpperCase();
   if (mode === 'reader') {
-    siteNav.innerHTML = '<a href="#page-home" data-page-link="home">Home</a><a href="#page-explore" data-page-link="explore">Explore</a><a href="#page-library" data-page-link="library">My Library</a><a href="#page-journal" data-page-link="journal">Journal</a>';
+    siteNav.innerHTML = '<a href="#page-home" data-page-link="home">Home</a><a href="#page-explore" data-page-link="explore">Explore</a><a href="#page-library" data-page-link="library">My Library</a><a href="#page-journal" data-page-link="journal">Journal</a><a href="#page-quotes" data-page-link="quotes">Quotes</a><a href="#page-timeline" data-page-link="timeline">Timeline</a>';
     headerNote.href = '#page-explore';
   } else if (mode === 'admin') {
     siteNav.innerHTML = '<a href="#page-home" data-page-link="home">Admin Home</a><a href="#page-manage" data-page-link="manage">Manage Books</a>';
@@ -2514,7 +3044,7 @@ function setNavigation(mode) {
   }
 }
 
-const readerPageNames = new Set(['home', 'explore', 'library', 'journal', 'settings']);
+const readerPageNames = new Set(['home', 'explore', 'library', 'journal', 'quotes', 'timeline', 'settings']);
 const validPageNames = new Set([...readerPageNames, 'about', 'contact', 'manage', 'login', 'register']);
 
 function setLibraryTab(tab) {
@@ -2560,7 +3090,7 @@ function setReaderView(page) {
 
 function renderPage(page, scroll = false) {
   if (!validPageNames.has(page)) page = 'home';
-  if (['library', 'journal', 'settings'].includes(page) && activeRole !== 'reader') page = 'home';
+  if (['library', 'journal', 'quotes', 'timeline', 'settings'].includes(page) && activeRole !== 'reader') page = 'home';
   if (page === 'manage' && activeRole !== 'admin') page = 'home';
   if (['login', 'register'].includes(page) && activeRole !== 'guest') page = 'home';
   activePage = page;
@@ -2593,7 +3123,7 @@ function renderPage(page, scroll = false) {
 
 function navigateTo(page, { replace = false, updateHistory = true } = {}) {
   if (!validPageNames.has(page)) page = 'home';
-  if (['library', 'journal', 'settings'].includes(page) && activeRole !== 'reader') page = 'home';
+  if (['library', 'journal', 'quotes', 'timeline', 'settings'].includes(page) && activeRole !== 'reader') page = 'home';
   if (page === 'manage' && activeRole !== 'admin') page = 'home';
   if (['login', 'register'].includes(page) && activeRole !== 'guest') page = 'home';
   if (updateHistory && window.location.hash !== `#page-${page}`) {
@@ -2822,16 +3352,19 @@ document.querySelector('#library-list').addEventListener('click', (event) => {
   if (!removeButton) return;
   const book = books.find((item) => item.id === removeButton.dataset.deleteBook);
   if (!book) return;
-  openDialog(`Remove ${book.title}?`, 'This removes the book from the catalog and from saved shelves in this browser.', {
+  openDialog(`Remove ${book.title}?`, 'This removes the book from the catalog and shelf, along with its saved passages and reading progress.', {
     confirmLabel: 'Remove book',
     action: () => {
       books = books.filter((item) => item.id !== book.id);
       delete shelf[book.id];
       delete progress[book.id];
+      delete lastPages[book.id];
       delete favorites[book.id];
       delete notes[book.id];
+      delete statusNotes[book.id];
       delete reviews[book.id];
       delete completedAt[book.id];
+      quotes = quotes.filter((item) => item.bookId !== book.id);
       recentlyViewed = recentlyViewed.filter((item) => item.id !== book.id);
       sessions = sessions.filter((item) => item.bookId !== book.id);
       journal = journal.map((entry) => entry.bookId === book.id ? { ...entry, bookId: '' } : entry);
@@ -2881,6 +3414,13 @@ document.querySelector('#admin-title-requests').addEventListener('click', (event
 });
 
 document.querySelector('#my-reviews-list').addEventListener('click', (event) => {
+  const share = event.target.closest('[data-share-review]');
+  if (share) {
+    const book = books.find((item) => item.id === share.dataset.shareReview);
+    const review = reviews[share.dataset.shareReview];
+    if (book && review) downloadShareCard(book.title, review.text || `${review.rating}/5 stars`, [book.author, review.rating ? `${review.rating}/5 stars` : 'Reading note'].filter(Boolean).join(' · '));
+    return;
+  }
   const button = event.target.closest('[data-edit-review]');
   if (!button) return;
   const book = books.find((item) => item.id === button.dataset.editReview);
@@ -2895,15 +3435,20 @@ document.querySelector('#reset-demo-data').addEventListener('click', () => {
       books = seedBooks.map(normalizeBook).filter(Boolean);
       shelf = { ...seedShelf };
       progress = { ...seedProgress };
+      lastPages = {};
       favorites = {};
       notes = {};
       collections = defaultCollections();
       readingGoal = 24;
+      goalPeriod = 'year';
       sessions = [];
       journal = [];
+      quotes = [];
+      statusNotes = {};
+      followedShelves = [];
+      preferences = { nightMode: false, reminders: false };
       recentlyViewed = [];
       completedAt = {};
-      achievements = [];
       reviews = {};
       titleRequests = [];
       persistBooks();
@@ -2920,6 +3465,10 @@ document.querySelector('#reset-demo-data').addEventListener('click', () => {
       resetBookForm();
       resetJournalForm();
       document.querySelector('#session-date').value = dateKey();
+      document.querySelector('#quote-date').value = dateKey();
+      document.querySelector('#night-mode').checked = false;
+      document.querySelector('#gentle-reminders').checked = false;
+      document.documentElement.classList.remove('night-mode');
       renderEverything();
       setBookFormMessage('The demo catalog and shelf are restored.');
     }

@@ -2,7 +2,7 @@
 
 ## 1. What this website is
 
-**Read With Me** is a local, front-end digital library demo. It is designed as a calm reading room where a Reader can discover books, build a personal shelf and collections, track progress and sessions, set a yearly goal, and keep a private journal. It also includes a separate Admin preview for managing the shared book catalog. The sign-in page keeps its existing illustrated book-wall design.
+**Read With Me** is a local, front-end digital library demo. It is designed as a calm reading room where a Reader can discover books, build a personal shelf and collections, record sessions, save passages, and keep a private journal and timeline. It also includes a separate Admin preview for managing the shared book catalog. The sign-in page keeps its existing illustrated book-wall design.
 
 The project runs entirely in the browser. It has no database, API, server-side authentication, or payment flow. New demo accounts store salted password hashes in browser `localStorage`; account creation is local to this browser and does not create an online identity. Reading data is also local to this browser and origin.
 
@@ -70,13 +70,13 @@ After Reader sign-in, the site shows a personal reading-room homepage with:
 - Book details dialogs.
 - Save and remove-from-shelf controls.
 - Favorite controls.
-- Personal reading statuses, notes, and progress sliders.
-- Shelf search and collections with create, rename, delete, and book assignment actions.
-- A yearly goal, session-based calendar and streaks, and reading achievements.
-- A private journal with book links, quotations, and editable entries.
-- JSON export/import and a separate reset for personal reading data.
+- Four personal statuses, private status notes, last-page tracking, and progress sliders.
+- Shelf search and collections with create, rename, delete, book ordering, color themes, and optional shareable exports.
+- Optional yearly or seasonal intentions, a session calendar, and gentle weekly/monthly summaries.
+- A private journal, a dedicated Quotes view, and a chronological Timeline with year and mood filters.
+- Goodreads CSV import, JSON backup, Markdown export, printable PDF and journal pages, night mode, and page reminders.
 
-The authenticated header keeps Home, Explore, My Library, and Journal visible. A profile menu on the right contains Settings and Log out. About Us and Contact are in the shared footer. My Library contains **My shelf** and **Reading progress** tabs, so progress is part of the library view.
+The authenticated header keeps Home, Explore, My Library, Journal, Quotes, and Timeline visible. A profile menu on the right contains Settings and Log out. About Us and Contact are in the shared footer. My Library contains **My shelf**, **Reading progress**, and **My reviews** tabs.
 
 Visitors can open **Explore**, **About Us**, and **Contact** as separate pages without signing in. Explore reuses the same catalog and illustrated cover system shown after sign-in. About describes the demo and its browser-only data model. Contact offers the email link; it does not send form data through a server.
 
@@ -123,23 +123,24 @@ Each book card provides its category and mood, author, optional publication year
 
 Saving a title puts it on the Reader shelf. Every saved title can be marked as:
 
-- **Currently Reading**
-- **Want to Read**
-- **Completed**
+- **Want to read**
+- **Currently reading**
+- **Finished**
+- **Abandoned**
 
-A Reader can also write one private shelf note per title, limited to 240 characters, or remove the title from the shelf. Removing a title also removes its progress, favorite state, and note.
+A Reader can add a short private note for each status change, write a separate shelf note, or remove the title from the shelf. Removing a title also removes its progress, favorite state, shelf note, and status notes.
 
-Books can be assigned to custom collections. Initial suggestions include Weekend Reads, Comfort Books, To Read Next, and Personal Favorites. Collections can be renamed or deleted; deleting one keeps its books on the shelf.
+Books can be assigned to custom collections. Initial suggestions include Weekend Reads, Comfort Books, To Read Next, and Personal Favorites. Collections can be renamed, reordered, given a color theme, or marked shareable; deleting one keeps its books on the shelf.
 
 ### Progress tracking
 
-Every title marked **Currently Reading** gets a 0–100 progress slider. Reaching 100% automatically changes its status to Completed. Changing an already completed book back to Currently Reading restores its progress to 0%. Progress updates the Reader dashboard and the Admin overview immediately.
+Every title marked **Currently reading** gets a 0–100 progress slider and an optional last-page field. Reaching 100% marks it Finished. The shelf also supports Want to read and Abandoned, with an optional private note recorded for each status change.
 
-The yearly goal counts books with a recorded completion date in the current year. The sample completed title does not create a fabricated completion event. Reader-entered sessions supply the calendar, history, and current/longest streak; no past activity is seeded.
+Yearly and seasonal intentions count books with recorded completion dates in the selected period. Session summaries show the past seven days and current month; sessions supply the calendar and history. The app does not use streaks or achievements.
 
 ### Journal and backup
 
-Journal entries include a title, date, optional associated book, optional quotation, and reflection. Entries can be edited or deleted and remain in localStorage. JSON backups contain personal reading data, but not credentials or the shared catalog. Import validates the file and asks before replacing current personal data.
+Journal entries include a title, date, optional associated book, mood, favorite line, page or chapter, and reflection. Entries can be edited or deleted and remain in localStorage. Quotes can be linked to entries or collections. JSON backups contain personal reading data, but not credentials or the shared catalog. Import validates the file and asks before replacing current personal data.
 
 ### Favorites
 
@@ -171,7 +172,7 @@ The form rejects missing required fields and duplicate title-author pairs, suppo
 
 Deleting a book asks for confirmation. Confirming deletion removes it from the catalog, shelf, progress data, favorites, notes, collections, sessions, and recent views. Journal entries remain, but their link to the deleted book is cleared.
 
-**Reset demo catalog** restores all 35 curated records, sample shelf and progress, and clears custom books, favorites, notes, collections, goals, sessions, journal entries, recent views, completion dates, and achievements.
+**Reset demo catalog** restores all 35 curated records and the sample shelf, and clears custom books, favorites, notes, collections, goals, sessions, journal entries, saved passages, followed shelf files, recent views, and completion dates.
 
 ## 7. Default catalog
 
@@ -215,7 +216,7 @@ The initial collection contains these 35 titles. The exact collection can change
 | 34 | A Room with a View | E. M. Forster | Classics | Sunlit and reflective |
 | 35 | The Railway Children | E. Nesbit | Classics | Kind and adventurous |
 
-The default sample shelf starts with Whispering Rooms and Before the Coffee Gets Cold as Currently Reading, plus White Nights as Completed.
+The default sample shelf starts with Whispering Rooms and Before the Coffee Gets Cold as Currently reading, plus White Nights as Finished.
 
 ## 8. Visual design and art direction
 
@@ -279,7 +280,7 @@ The project also exposes stable `data-testid` attributes for browser automation.
 - Login: `login-form`, `email-input`, `password-input`, `login-submit`, `login-message`
 - Reader discovery: `mood-filter`, `book-sort`, `favorites-filter`, `surprise-book`, `book-card`, `book-details`, `favorite-book`, `save-book`
 - Reader highlights: `book-of-day`, `recently-viewed`, `recently-added`, `suggested-books`
-- Shelf and tracking: `saved-books`, `saved-book`, `book-note`, `reading-progress`, `collection-form`, `reading-goal`, `session-form`, `reading-sessions`, `achievements`, `journal-form`, `journal-entries`, `export-data`, `import-data`, `reset-reader-data`
+- Shelf and tracking: `saved-books`, `saved-book`, `book-note`, `reading-progress`, `collection-form`, `reading-goal`, `session-form`, `reading-sessions`, `journal-form`, `journal-entries`, `export-data`, `import-data`, `reset-reader-data`
 - Admin: `book-form`, `book-title`, `book-author`, `book-category`, `book-submit`, `catalog-search`, `catalog-list`, `catalog-item`, `edit-book`, `delete-book`, `reset-demo-data`
 
 ## 11. Data and privacy
@@ -294,12 +295,17 @@ All state remains on the same browser and local origin. The project stores:
 | `read-with-me-favorites-v1` | Favorite titles |
 | `read-with-me-notes-v1` | Shelf notes |
 | `read-with-me-collections-v1` | Named collections and book assignments |
-| `read-with-me-reading-goal-v1` | Yearly completion target |
-| `read-with-me-reading-sessions-v1` | Reader-entered activity used by the calendar and streaks |
+| `read-with-me-reading-goal-v1` | Reading intention target |
+| `read-with-me-goal-period-v1` | Year or season chosen for the intention |
+| `read-with-me-page-progress-v1` | Last page recorded for a book |
+| `read-with-me-status-notes-v1` | Private notes saved with status changes |
+| `read-with-me-quotes-v1` | Saved passages and their links |
+| `read-with-me-preferences-v1` | Night mode and page reminder preferences |
+| `read-with-me-followed-shelves-v1` | Shared shelf files kept in this browser |
+| `read-with-me-reading-sessions-v1` | Reader-entered activity used by the calendar and summaries |
 | `read-with-me-journal-v1` | Private journal entries |
 | `read-with-me-recently-viewed-v1` | Recently opened book details |
 | `read-with-me-completed-at-v1` | Actual completion dates for the yearly goal |
-| `read-with-me-achievements-v1` | Earned milestones |
 | `read-with-me-remembered-email` | Remembered email when Remember Me is selected |
 
 No browser state is shared with another device. Clearing browser storage or using Reset demo catalog changes the local demo state. The application does not send credentials or personal data over a network. LocalStorage and the simulated Admin role are not production security.
@@ -329,7 +335,7 @@ Suggested regression checks are:
 6. Responsive sign-in at narrow widths.
 7. Reader shelf, note, favorite, status, and progress persistence.
 8. Admin add, edit, search, sort, preview, delete, and reset behavior.
-9. Collection, goal, session, calendar, streak, journal, achievement, backup, and import flows in [testing-feature-coverage.md](testing-feature-coverage.md).
+9. Collection, intention, session, calendar, journal, quote, timeline, backup, and import flows in [testing-feature-coverage.md](testing-feature-coverage.md).
 
 ## 14. Project file guide
 
