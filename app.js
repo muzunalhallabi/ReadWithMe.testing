@@ -43,6 +43,7 @@ const STORAGE = {
   completed: 'read-with-me-completed-at-v1',
   catalogControls: 'read-with-me-catalog-controls-v1',
   taxonomy: 'read-with-me-catalog-taxonomy-v1',
+  analytics: 'read-with-me-local-analytics-v1',
   rememberedEmail: 'read-with-me-remembered-email'
 };
 
@@ -551,6 +552,19 @@ titleRequests = titleRequests.filter((item) => item && typeof item.title === 'st
     createdAt: isDateKey(item.createdAt) ? item.createdAt : dateKey(),
     addedBookId: catalogIds.has(item.addedBookId) ? item.addedBookId : ''
   }));
+let readerAnalytics = readStorage(STORAGE.analytics, {});
+if (!readerAnalytics || typeof readerAnalytics !== 'object' || Array.isArray(readerAnalytics)) readerAnalytics = {};
+const cleanAnalyticsCounts = (value) => Object.fromEntries(Object.entries(value && typeof value === 'object' && !Array.isArray(value) ? value : {})
+  .filter(([id, count]) => catalogIds.has(id) && Number.isSafeInteger(Number(count)) && Number(count) > 0)
+  .map(([id, count]) => [id, Math.min(1_000_000, Number(count))]));
+readerAnalytics = {
+  saved: cleanAnalyticsCounts(readerAnalytics.saved),
+  finished: cleanAnalyticsCounts(readerAnalytics.finished),
+  activity: (Array.isArray(readerAnalytics.activity) ? readerAnalytics.activity : [])
+    .filter((item) => item && ['saved', 'started', 'finished'].includes(item.type) && catalogIds.has(item.bookId) && isDateKey(item.date))
+    .slice(0, 200)
+    .map((item) => ({ id: String(item.id || makeId('activity')), type: item.type, bookId: item.bookId, date: item.date }))
+};
 let activeCategory = 'all';
 let activeMood = 'all';
 let favoritesOnly = false;
@@ -632,6 +646,17 @@ function makeId(prefix) {
   return `${prefix}-${globalThis.crypto?.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`}`;
 }
 
+function recordLocalActivity(type, bookId) {
+  if (!['saved', 'started', 'finished'].includes(type) || !catalogIds.has(bookId)) return;
+  if (type === 'saved' || type === 'finished') {
+    const key = type;
+    readerAnalytics[key][bookId] = Math.min(1_000_000, (readerAnalytics[key][bookId] || 0) + 1);
+  }
+  readerAnalytics.activity.unshift({ id: makeId('activity'), type, bookId, date: dateKey() });
+  readerAnalytics.activity = readerAnalytics.activity.slice(0, 200);
+  writeStorage(STORAGE.analytics, readerAnalytics);
+}
+
 function showToast(copy, kind = 'success') {
   const toast = document.querySelector('#toast');
   if (!toast) return;
@@ -665,6 +690,8 @@ function setBookStatus(bookId, status, note = '') {
     statusNotes[bookId] = statusNotes[bookId].slice(-40);
   }
   shelf[bookId] = status;
+  if (changed && status === 'complete') recordLocalActivity('finished', bookId);
+  else if (changed && status === 'reading') recordLocalActivity('started', bookId);
   if (status === 'complete') {
     progress[bookId] = 100;
     recordCompletion(bookId);
@@ -691,6 +718,7 @@ function toggleShelfBook(bookId) {
     return;
   }
   shelf[bookId] = 'want';
+  recordLocalActivity('saved', bookId);
   persistPersonalData();
   renderEverything();
   showToast(`${book.title} was saved to your shelf.`);
@@ -2239,44 +2267,54 @@ function updateBookPreview() {
   coverSlot.replaceChildren(cover);
 }
 
-function renderInsightList(target, entries, emptyText) {
+function renderInsightList(target, entries, emptyText, limit = 3) {
   target.replaceChildren();
   if (!entries.length) {
     const empty = document.createElement('p'); empty.className = 'muted-empty'; empty.textContent = emptyText; target.append(empty); return;
   }
   const list = document.createElement('ol');
-  entries.slice(0, 3).forEach((entry) => {
+  entries.slice(0, limit).forEach((entry) => {
     const item = document.createElement('li'); item.textContent = entry; list.append(item);
   });
   target.append(list);
 }
 
 function renderAdminAnalytics() {
-  const savedBooks = books.filter((book) => Object.hasOwn(shelf, book.id))
-    .sort((a, b) => (shelf[a.id] === 'abandoned' ? 1 : 0) - (shelf[b.id] === 'abandoned' ? 1 : 0) || a.title.localeCompare(b.title))
-  const saved = savedBooks.map((book) => `${book.title} · ${shelf[book.id] === 'abandoned' ? 'set aside' : 'on a shelf'}`);
+  const savedBooks = books.map((book) => ({
+    book,
+    count: Math.max(readerAnalytics.saved[book.id] || 0, Object.hasOwn(shelf, book.id) ? 1 : 0)
+  })).filter((entry) => entry.count > 0).sort((a, b) => b.count - a.count || a.book.title.localeCompare(b.book.title));
+  const saved = savedBooks.map(({ book, count }) => `${book.title} · ${count} ${count === 1 ? 'save' : 'saves'}`);
   renderInsightList(document.querySelector('#insight-most-saved'), saved, 'Saved titles will appear when a reader begins a shelf.');
 
-  const finished = books.filter((book) => shelf[book.id] === 'complete')
-    .sort((a, b) => (completedAt[b.id] || '').localeCompare(completedAt[a.id] || '') || a.title.localeCompare(b.title))
-    .map((book) => `${book.title}${completedAt[book.id] ? ` · ${readableDate(completedAt[book.id], { month: 'short', year: 'numeric' })}` : ''}`);
+  const finishedBooks = books.map((book) => ({
+    book,
+    count: Math.max(readerAnalytics.finished[book.id] || 0, Object.hasOwn(completedAt, book.id) || shelf[book.id] === 'complete' ? 1 : 0)
+  })).filter((entry) => entry.count > 0).sort((a, b) => b.count - a.count || a.book.title.localeCompare(b.book.title));
+  const finished = finishedBooks.map(({ book, count }) => `${book.title} · ${count} ${count === 1 ? 'finish' : 'finishes'}`);
   renderInsightList(document.querySelector('#insight-most-finished'), finished, 'Finished books will appear here when completion is recorded.');
 
   const moodCounts = new Map();
-  savedBooks.forEach((book) => {
-    if (book?.mood) moodCounts.set(book.mood, (moodCounts.get(book.mood) || 0) + 1);
+  savedBooks.forEach(({ book, count }) => {
+    if (book.mood) moodCounts.set(book.mood, (moodCounts.get(book.mood) || 0) + count);
   });
-  const popularMoods = [...moodCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([mood, count]) => `${mood} · ${count} ${count === 1 ? 'title' : 'titles'}`);
+  const popularMoods = [...moodCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([mood, count]) => `${mood} · ${count} ${count === 1 ? 'save' : 'saves'}`);
   renderInsightList(document.querySelector('#insight-popular-moods'), popularMoods, 'Reading moods will emerge as shelves take shape.');
 
-  const today = new Date(); const weekStart = dateKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6));
-  const monthStart = dateKey(new Date(today.getFullYear(), today.getMonth(), 1));
-  const thisWeek = sessions.filter((item) => item.date >= weekStart);
-  const thisMonth = sessions.filter((item) => item.date >= monthStart);
-  const recentMinutes = thisMonth.reduce((sum, item) => sum + item.minutes, 0);
-  const recentPages = thisMonth.reduce((sum, item) => sum + item.pages, 0);
-  const activity = [`${thisWeek.length} ${thisWeek.length === 1 ? 'session' : 'sessions'} in the past week`, `${recentMinutes} minutes and ${recentPages} pages this month`];
-  renderInsightList(document.querySelector('#insight-activity'), activity, 'Reading sessions will be gathered here.');
+  const activityItems = [
+    ...readerAnalytics.activity.map((item) => ({ ...item })),
+    ...sessions.map((item) => ({ id: item.id, type: 'session', bookId: item.bookId, date: item.date, minutes: item.minutes, pages: item.pages }))
+  ].filter((item) => books.some((book) => book.id === item.bookId))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  const activity = activityItems.map((item) => {
+    const title = books.find((book) => book.id === item.bookId)?.title || 'A book';
+    const date = readableDate(item.date, { month: 'short', day: 'numeric' });
+    if (item.type === 'saved') return `${title} saved to a shelf · ${date}`;
+    if (item.type === 'started') return `Started ${title} · ${date}`;
+    if (item.type === 'finished') return `Finished ${title} · ${date}`;
+    return `Read ${title} · ${item.minutes} min${item.pages ? ` · ${item.pages} pages` : ''} · ${date}`;
+  });
+  renderInsightList(document.querySelector('#insight-activity'), activity, 'Recent saves, finishes, and sessions will gather here.', 4);
 
   const accounts = readStorage(STORAGE.accounts, {});
   const readerCount = Array.isArray(accounts) ? accounts.length : Object.keys(accounts || {}).length;
@@ -3289,7 +3327,9 @@ document.querySelector('#reset-reader-data').addEventListener('click', () => {
       completedAt = {};
       reviews = {};
       titleRequests = [];
+      readerAnalytics = { saved: {}, finished: {}, activity: [] };
       persistPersonalData();
+      writeStorage(STORAGE.analytics, readerAnalytics);
       resetJournalForm();
       document.querySelector('#shelf-search').value = '';
       document.querySelector('#night-mode').checked = false;
@@ -3658,6 +3698,10 @@ document.querySelector('#library-list').addEventListener('click', (event) => {
       delete statusNotes[book.id];
       delete reviews[book.id];
       delete completedAt[book.id];
+      delete readerAnalytics.saved[book.id];
+      delete readerAnalytics.finished[book.id];
+      readerAnalytics.activity = readerAnalytics.activity.filter((item) => item.bookId !== book.id);
+      writeStorage(STORAGE.analytics, readerAnalytics);
       quotes = quotes.filter((item) => item.bookId !== book.id);
       recentlyViewed = recentlyViewed.filter((item) => item.id !== book.id);
       sessions = sessions.filter((item) => item.bookId !== book.id);
@@ -3765,10 +3809,12 @@ document.querySelector('#reset-demo-data').addEventListener('click', () => {
       completedAt = {};
       reviews = {};
       titleRequests = [];
+      readerAnalytics = { saved: {}, finished: {}, activity: [] };
       persistBooks();
       persistCatalogControls();
       persistCatalogTaxonomy();
       persistPersonalData();
+      writeStorage(STORAGE.analytics, readerAnalytics);
       document.querySelector('#search').value = '';
       document.querySelector('#reader-search').value = '';
       activeCategory = 'all';
