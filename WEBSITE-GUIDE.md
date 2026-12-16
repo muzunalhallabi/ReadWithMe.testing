@@ -165,8 +165,18 @@ Optional fields:
 - Pages: 1–10,000.
 - ISBN: maximum 20 characters.
 - Story note: maximum 600 characters.
+- Reader availability: Available, Coming Soon, or Hidden.
+- Featured section membership: included or omitted from the Reader’s Featured picks.
 
-The form rejects missing required fields and duplicate title-author pairs, supports sorting, and previews the Reader card before saving. Each curated book receives its own artwork, while the catalog uses coordinated shared palette groups. Newly added books receive a distinct design in the same outlined illustrated style.
+The form rejects missing required fields and duplicate title-author pairs, supports sorting, and previews the Reader record before saving. Coming Soon books can be discovered but not added to the shelf. Hidden books are omitted from Reader discovery. Admins can choose a Book of the Day, while Featured picks appear on Reader Home.
+
+### Reader suggestions and discovery labels
+
+Suggestion records move through New, Approved, Not adding, and Added to catalog states. Admins can approve or reject a suggestion, convert it into a catalog form, then complete the book record. The genre and mood manager supports adding, renaming, and removing unused labels; renaming updates the books that use that label.
+
+### Admin overview
+
+The Admin home summarizes saved and finished books, popular moods, recent reading activity, and local Reader account count. The demo stores this information in the current browser; it is not an online or multi-reader analytics service.
 
 ### Delete and reset behavior
 
@@ -279,9 +289,9 @@ The project also exposes stable `data-testid` attributes for browser automation.
 
 - Login: `login-form`, `email-input`, `password-input`, `login-submit`, `login-message`
 - Reader discovery: `mood-filter`, `book-sort`, `favorites-filter`, `surprise-book`, `book-card`, `book-details`, `favorite-book`, `save-book`
-- Reader highlights: `book-of-day`, `recently-viewed`, `recently-added`, `suggested-books`
+- Reader highlights: `book-of-day`, `recently-viewed`, `recently-finished`, `recently-added`, `suggested-books`, `reader-editor-picks`
 - Shelf and tracking: `saved-books`, `saved-book`, `book-note`, `reading-progress`, `collection-form`, `reading-goal`, `session-form`, `reading-sessions`, `journal-form`, `journal-entries`, `export-data`, `import-data`, `reset-reader-data`
-- Admin: `book-form`, `book-title`, `book-author`, `book-category`, `book-submit`, `catalog-search`, `catalog-list`, `catalog-item`, `edit-book`, `delete-book`, `reset-demo-data`
+- Admin: `book-form`, `book-title`, `book-author`, `book-category`, `book-availability`, `book-featured`, `book-submit`, `catalog-search`, `catalog-list`, `catalog-item`, `edit-book`, `delete-book`, `admin-title-requests`, `admin-book-of-day`, `taxonomy-form`, `admin-insights-title`, `reset-demo-data`
 
 ## 11. Data and privacy
 

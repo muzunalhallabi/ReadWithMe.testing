@@ -21,19 +21,19 @@ These are the seeded preview accounts. Visitors can also create Reader accounts 
 
 ## Try the system
 
-- As Reader, search all catalog details, filter by genre or mood, sort and paginate (eight books per page), use Surprise Me, and save, favorite, or inspect books. Recently viewed, recently added, Book of the Day, and suggested titles appear on the reading-room home.
+- As Reader, search catalog details plus your private shelf notes, journal pages, reviews, and saved passages; filter by genre or mood, sort and paginate (eight books per page), use Surprise Me, and save, favorite, or inspect books. Home includes Continue Reading, recently finished, Featured picks, Book of the Day, and recommendations.
 - Use the Reader navigation to move between Home, Explore, My Library, Journal, Quotes, and Timeline. My Library has **My shelf**, **Reading progress**, and **My reviews** tabs. Settings and Log out are in the profile menu at the right; About Us and Contact are in the shared footer.
 - Visitors can browse Explore and open book details without signing in; shelf and favorite actions appear only after Reader sign-in. About and Contact are public pages. The Home page and header have a dedicated Log in action. **Create an account** opens an illustrated registration page, stores a local demo account in this browser, and opens a Reader room.
 - In **My Library**, use Want to read, Currently reading, Finished, and Abandoned statuses; add private status notes; search your shelf; and create, rename, theme, reorder, or mark collections shareable.
 - Open any book’s details to save a private one-to-five-star rating and review note. Review cards are collected in **My Library → My reviews**.
-- If Explore search has no match, a signed-in Reader can save a title suggestion. The Admin can start a catalog entry from a suggestion, review, reopen, or remove it in **Manage Books → Titles to consider**. This queue is stored in the same browser and does not contact a real library.
+- If Explore search has no match, a signed-in Reader can save a title suggestion. The Admin can approve, reject, convert it to a book, or remove it in **Manage Books → Titles to consider**. This queue is stored in the same browser and does not contact a real library.
 - In **My Library → Reading progress**, set an optional yearly or seasonal intention, update percentage or last-page progress, and log or remove reading sessions. The calendar and weekly/monthly summaries reflect only activity you record.
 - In **Reading Journal**, create, edit, and delete dated reflections, saved lines, and book-linked entries. Optional prompts are available when you want a place to begin.
 - **Quotes** gathers saved passages and journal lines, with book, collection, and text filters. **Timeline** combines finished books and journal entries, with year and mood filters and an annual reflection.
 - On **Home** and **Explore**, recommendations consider your saved shelf, ratings, moods, season, and time of day. Surprise Me from To-Read chooses only from your Want to read shelf.
 - In **Reading room settings**, import a Goodreads CSV; export a JSON backup, Markdown, or a printable PDF; print blank journal pages; choose night mode; and opt into a quiet page reminder.
 - Collections marked shareable can be exported as a small JSON shelf file. A friend can share that file with you, and you can add it to your followed shelves. This local demonstration does not have live online following or cross-device sync.
-- As Admin, search and sort the catalog, add or edit books with a live Reader preview, and remove books with confirmation. New custom books appear in Reader recommendations.
+- As Admin, search and sort the catalog, add, edit, and remove books with confirmation; set books as Featured, Hidden, Coming Soon, or Available; choose a Book of the Day; and manage genres and reading moods. The Admin home summarizes shelves, completions, moods, activity, and Reader accounts using data in this browser.
 - Use **Reset demo catalog** to restore the 35 curated books and sample shelf and clear demo reading records between runs.
 - Check required fields, email and password validation, exact demo credentials, password visibility, Remember Me, sign-out, keyboard use, and responsive layouts.
 
