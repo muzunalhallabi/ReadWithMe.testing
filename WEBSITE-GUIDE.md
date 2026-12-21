@@ -63,7 +63,7 @@ After Reader sign-in, the site shows a personal reading-room homepage with:
 - Live facts for catalog size, shelf size, and books in progress.
 - A date-stable Book of the Day, Continue Reading, Recently Viewed, Recently Added, and book suggestions.
 - Search across book title, author, category, mood, and visible book details.
-- Filters for category, reading mood, and favorites.
+- A single-select genre filter and a multi-select mood filter (up to five moods), with a choice to match any selected mood or all selected moods, alongside favorites.
 - Sorting by curated order, newest, title, or author.
 - A **Surprise me** action that opens a random visible book.
 - Eight books per collection page, with previous and next pagination.
@@ -106,8 +106,8 @@ About and Contact each have their own view. About explains the local demo, its c
 The default catalog contains **35 books**. A reader can:
 
 1. Search by title, author, genre, mood, year, ISBN, or book-card text.
-2. Filter by the catalog’s main category, with one chip per category.
-3. Filter by dynamic reading moods generated from catalog data.
+2. Filter by one main genre from the fixed genre list.
+3. Select up to five moods and choose Any (OR) or All (AND); mood filters combine with the genre filter using AND.
 4. Show favorites only.
 5. Sort by curated order, newest publication year, title, or author.
 6. Clear all discovery filters.
@@ -168,11 +168,11 @@ Optional fields:
 - Reader availability: Available, Coming Soon, or Hidden.
 - Featured section membership: included or omitted from the Reader’s Featured picks.
 
-The form rejects missing required fields and duplicate title-author pairs, supports sorting, and previews the Reader record before saving. Coming Soon books can be discovered but not added to the shelf. Hidden books are omitted from Reader discovery. Admins can choose a Book of the Day, while Featured picks appear on Reader Home.
+The form rejects missing required fields and duplicate title-author pairs, requires one standard genre and one to three standard moods, supports sorting, and previews the Reader record before saving. Coming Soon books can be discovered but not added to the shelf. Hidden books are omitted from Reader discovery. Admins can choose a Book of the Day, while Featured picks appear on Reader Home.
 
 ### Reader suggestions and discovery labels
 
-Suggestion records move through New, Approved, Not adding, and Added to catalog states. Admins can approve or reject a suggestion, convert it into a catalog form, then complete the book record. The genre and mood manager supports adding, renaming, and removing unused labels; renaming updates the books that use that label.
+Suggestion records move through New, Approved, Not adding, and Added to catalog states. Admins can approve or reject a suggestion, convert it into a catalog form, then complete the book record. The genre and mood labels use a fixed shared vocabulary so catalog entries and Reader filters stay consistent.
 
 ### Admin overview
 
@@ -288,10 +288,10 @@ The interface uses semantic headings, labelled form inputs, buttons, dialogs, ac
 The project also exposes stable `data-testid` attributes for browser automation. Important examples include:
 
 - Login: `login-form`, `email-input`, `password-input`, `login-submit`, `login-message`
-- Reader discovery: `mood-filter`, `book-sort`, `favorites-filter`, `surprise-book`, `book-card`, `book-details`, `favorite-book`, `save-book`
+- Reader discovery: `book-category-filter`, `mood-filter`, `book-sort`, `favorites-filter`, `clear-empty-filters`, `book-card`, `book-details`, `favorite-book`, `save-book`
 - Reader highlights: `book-of-day`, `recently-viewed`, `recently-finished`, `recently-added`, `suggested-books`, `reader-editor-picks`
 - Shelf and tracking: `saved-books`, `saved-book`, `book-note`, `reading-progress`, `collection-form`, `reading-goal`, `session-form`, `reading-sessions`, `journal-form`, `journal-entries`, `export-data`, `import-data`, `reset-reader-data`
-- Admin: `book-form`, `book-title`, `book-author`, `book-category`, `book-availability`, `book-featured`, `book-submit`, `catalog-search`, `catalog-list`, `catalog-item`, `edit-book`, `delete-book`, `admin-title-requests`, `admin-book-of-day`, `taxonomy-form`, `admin-insights-title`, `reset-demo-data`
+- Admin: `book-form`, `book-title`, `book-author`, `book-category`, `book-mood-options`, `book-availability`, `book-featured`, `book-submit`, `catalog-search`, `catalog-list`, `catalog-item`, `edit-book`, `delete-book`, `admin-title-requests`, `admin-book-of-day`, `admin-insights-title`, `reset-demo-data`
 
 ## 11. Data and privacy
 

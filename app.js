@@ -43,6 +43,7 @@ const STORAGE = {
   completed: 'read-with-me-completed-at-v1',
   catalogControls: 'read-with-me-catalog-controls-v1',
   taxonomy: 'read-with-me-catalog-taxonomy-v1',
+  catalogChanges: 'read-with-me-catalog-changes-v1',
   analytics: 'read-with-me-local-analytics-v1',
   rememberedEmail: 'read-with-me-remembered-email'
 };
@@ -53,9 +54,9 @@ bookFormElement.insertBefore(bookFormElement.querySelector('.book-catalog-contro
 const seedBooks = [
   { id: 'whispering-rooms', cover: 'b1', title: 'Whispering Rooms', author: 'Genki Kawamura', category: 'Fiction', categories: ['fiction', 'mystery'], mood: 'Quiet and curious', description: 'A quiet, tender story about the rooms we keep inside ourselves.' },
   { id: 'pearl', cover: 'b2', title: 'The Pearl', author: 'John Steinbeck', category: 'Classics', categories: ['fiction', 'classics'], mood: 'Bittersweet', year: '1947', description: 'A luminous novella about family, fortune, and the price of a dream.' },
-  { id: 'perfect-day', cover: 'b3', title: 'A Perfect Day to Be Alone', author: 'Nanae Aoyama', category: 'Contemporary', categories: ['fiction', 'contemporary'], mood: 'Quiet and reflective', description: 'A quietly observant coming-of-age story about finding room to be yourself.' },
+  { id: 'perfect-day', cover: 'b3', title: 'A Perfect Day to Be Alone', author: 'Nanae Aoyama', category: 'Contemporary', categories: ['fiction', 'contemporary'], mood: 'Quiet and reflective', year: '2007', description: 'A quietly observant coming-of-age story about finding room to be yourself.' },
   { id: 'before-coffee', cover: 'b4', title: 'Before the Coffee Gets Cold', author: 'Toshikazu Kawaguchi', category: 'Fantasy', categories: ['fiction', 'fantasy', 'magical-realism'], mood: 'Cozy and curious', year: '2015', description: 'In a small Tokyo café, a cup of coffee offers a brief journey through time.' },
-  { id: 'pleasures-tokyo', cover: 'b5', title: 'Sweet Bean Paste', author: 'Durian Sukegawa', category: 'Fiction', categories: ['fiction', 'contemporary'], mood: 'Gentle and hopeful', description: 'An unlikely friendship grows around a tiny dorayaki shop and the quiet art of listening.' },
+  { id: 'pleasures-tokyo', cover: 'b5', title: 'Sweet Bean Paste', author: 'Durian Sukegawa', category: 'Fiction', categories: ['fiction', 'contemporary'], mood: 'Gentle and hopeful', year: '2015', description: 'An unlikely friendship grows around a tiny dorayaki shop and the quiet art of listening.' },
   { id: 'secret-garden', cover: 'b6', title: 'The Secret Garden', author: 'Frances Hodgson Burnett', category: 'Classics', categories: ['fiction', 'classics'], mood: 'Hopeful and green', year: '1911', description: 'A hidden garden helps three children find friendship, hope, and a fresh start.' },
   { id: 'stupid-man', cover: 'b7', title: 'Life of a Stupid Man', author: 'Ryunosuke Akutagawa', category: 'Classics', categories: ['fiction', 'classics', 'short-stories'], mood: 'Thoughtful and spare', year: '1927', description: 'A final collection of sharp, intimate reflections from a singular literary voice.' },
   { id: 'little-prince', cover: 'b8', title: 'The Little Prince', author: 'Antoine de Saint-Exupéry', category: 'Fantasy', categories: ['fiction', 'fantasy', 'classics'], mood: 'Wonder-filled', year: '1943', description: 'A poetic fable about friendship, wonder, and the things that matter most.' },
@@ -99,11 +100,36 @@ const defaultCollections = () => [
   { id: 'to-read-next', name: 'To Read Next', books: [] },
   { id: 'personal-favorites', name: 'Personal Favorites', books: [] }
 ];
-const categoryLabels = {
-  fiction: 'Fiction', classics: 'Classics', romance: 'Romance', mystery: 'Mystery',
-  fantasy: 'Fantasy', contemporary: 'Contemporary', adventure: 'Adventure',
-  historical: 'Historical Fiction', 'magical-realism': 'Magical Realism',
-  'short-stories': 'Short Stories', mythology: 'Mythology', science: 'Science', poetry: 'Poetry'
+const STANDARD_GENRES = [
+  'Classics', 'Contemporary Fiction', 'Fantasy', 'Science Fiction', 'Historical Fiction',
+  'Adventure', 'Magical Realism', 'Literary Fiction', 'Children’s Literature'
+];
+const STANDARD_MOODS = [
+  'Quiet & Reflective', 'Cozy & Comforting', 'Adventurous & Bold', 'Whimsical & Playful',
+  'Thoughtful & Introspective', 'Hopeful & Tender', 'Romantic & Witty',
+  'Mysterious & Dreamy', 'Bittersweet & Moving'
+];
+const MAIN_GENRE_OVERRIDES = {
+  'alice-wonderland': 'Children’s Literature',
+  'anne-green-gables': 'Children’s Literature',
+  'little-prince': 'Children’s Literature',
+  'railway-children': 'Children’s Literature',
+  'secret-garden': 'Children’s Literature',
+  'wind-willows': 'Children’s Literature',
+  'wizard-of-oz': 'Children’s Literature',
+  'stupid-man': 'Literary Fiction',
+  schoolgirl: 'Literary Fiction'
+};
+const MOOD_PAIRINGS = {
+  'Quiet & Reflective': ['Quiet & Reflective', 'Thoughtful & Introspective'],
+  'Cozy & Comforting': ['Cozy & Comforting', 'Hopeful & Tender'],
+  'Adventurous & Bold': ['Adventurous & Bold', 'Hopeful & Tender'],
+  'Whimsical & Playful': ['Whimsical & Playful', 'Adventurous & Bold'],
+  'Thoughtful & Introspective': ['Thoughtful & Introspective', 'Quiet & Reflective'],
+  'Hopeful & Tender': ['Hopeful & Tender', 'Cozy & Comforting'],
+  'Romantic & Witty': ['Romantic & Witty', 'Hopeful & Tender'],
+  'Mysterious & Dreamy': ['Mysterious & Dreamy', 'Thoughtful & Introspective'],
+  'Bittersweet & Moving': ['Bittersweet & Moving', 'Thoughtful & Introspective']
 };
 const coverSources = new Map([...document.querySelectorAll('#books .book')]
   .map((book) => [book.classList[1], book]));
@@ -357,28 +383,118 @@ function slugify(value) {
 
 const retiredBookIds = new Set(['princess-bride', 'night-circus', 'piranesi', 'cerulean-sea', 'last-unicorn', 'jonathan-strange', 'war-of-worlds']);
 
+const bookCharacters = {
+  'perfect-day': ['Chizu', 'Ginko'],
+  'whispering-rooms': ['Miko'],
+  pearl: ['Kino', 'Juana', 'Coyotito'],
+  'before-coffee': ['Fumiko', 'Kazu', 'Kei', 'Nagare'],
+  'pleasures-tokyo': ['Sentaro', 'Tokue', 'Wakana'],
+  'secret-garden': ['Mary Lennox', 'Colin Craven', 'Dickon Sowerby'],
+  'little-prince': ['The little prince', 'The pilot', 'The fox', 'The rose'],
+  'cats-disappeared': ['The narrator', 'Cabbage'],
+  'white-nights': ['The Dreamer', 'Nastenka'],
+  'the-hobbit': ['Bilbo Baggins', 'Gandalf', 'Thorin Oakenshield', 'Smaug'],
+  earthsea: ['Ged (Sparrowhawk)', 'Ogion', 'Vetch'],
+  'howls-moving-castle': ['Sophie Hatter', 'Howl', 'Calcifer', 'Michael'],
+  'starless-sea': ['Zachary Ezra Rawlins', 'Mirabel', 'Dorian'],
+  stardust: ['Tristran Thorn', 'Yvaine', 'Septimus'],
+  'lion-witch-wardrobe': ['Lucy Pevensie', 'Edmund Pevensie', 'Aslan', 'The White Witch'],
+  'book-of-three': ['Taran', 'Eilonwy', 'Gurgi', 'Fflewddur Fflam'],
+  'ocean-at-end-of-lane': ['The narrator', 'Lettie Hempstock', 'Ursula Monkton'],
+  'midnight-library': ['Nora Seed', 'Mrs Elm', 'Joe Seed'],
+  'book-thief': ['Liesel Meminger', 'Hans Hubermann', 'Rudy Steiner', 'Max Vandenburg'],
+  'golden-compass': ['Lyra Belacqua', 'Pantalaimon', 'Lord Asriel', 'Mrs Coulter'],
+  'addie-larue': ['Adeline “Addie” LaRue', 'Luc', 'Henry Strauss'],
+  'pride-prejudice': ['Elizabeth Bennet', 'Fitzwilliam Darcy', 'Jane Bennet', 'Mr Bennet'],
+  'little-women': ['Jo March', 'Meg March', 'Beth March', 'Amy March'],
+  'alice-wonderland': ['Alice', 'The White Rabbit', 'The Cheshire Cat', 'The Mad Hatter'],
+  'anne-green-gables': ['Anne Shirley', 'Marilla Cuthbert', 'Matthew Cuthbert', 'Diana Barry'],
+  'treasure-island': ['Jim Hawkins', 'Long John Silver', 'Ben Gunn', 'Dr Livesey'],
+  'time-machine': ['The Time Traveller', 'Weena'],
+  'wizard-of-oz': ['Dorothy', 'The Scarecrow', 'The Tin Woodman', 'The Cowardly Lion'],
+  'wind-willows': ['Mole', 'Rat', 'Toad', 'Badger'],
+  'call-of-wild': ['Buck', 'John Thornton', 'Spitz'],
+  'room-with-view': ['Lucy Honeychurch', 'George Emerson', 'Charlotte Bartlett', 'Cecil Vyse'],
+  'railway-children': ['Roberta', 'Peter', 'Phyllis', 'Mother']
+};
+
+const editorialBookDetails = window.readingRoomBookDetails || {};
+
+function cleanTaxonomyLabels(values, defaults) {
+  const source = Array.isArray(values) ? values : defaults;
+  const unique = [];
+  source.forEach((value) => {
+    const label = String(value || '').trim().slice(0, 48);
+    if (label && !unique.some((item) => item.toLocaleLowerCase() === label.toLocaleLowerCase()) && unique.length < 40) unique.push(label);
+  });
+  return unique.length ? unique : [...defaults];
+}
+
+let catalogTaxonomy = (() => {
+  const saved = readStorage(STORAGE.taxonomy, {});
+  return {
+    genres: cleanTaxonomyLabels(saved?.genres, STANDARD_GENRES),
+    moods: cleanTaxonomyLabels(saved?.moods, STANDARD_MOODS)
+  };
+})();
+
 function normalizeBook(book) {
   if (!book || typeof book !== 'object' || !book.id || retiredBookIds.has(String(book.id)) || !book.title || !book.author || !book.category) return null;
-  const category = String(book.category).trim();
+  const rawCategory = String(book.category).trim();
   const title = String(book.title).trim();
   const author = String(book.author).trim();
-  if (!title || !author || !slugify(category)) return null;
+  if (!title || !author || !slugify(rawCategory)) return null;
+  const editorial = editorialBookDetails[book.id] || {};
+  const hasAssignedMoods = Array.isArray(book.moods) && book.moods.length > 0;
+  const sourceGenre = hasAssignedMoods ? rawCategory : (MAIN_GENRE_OVERRIDES[book.id] || editorial.category || rawCategory);
+  const exactGenre = catalogTaxonomy.genres.find((genre) => genre.toLocaleLowerCase() === String(sourceGenre).trim().toLocaleLowerCase());
+  const genreAliases = {
+    contemporary: 'Contemporary Fiction', fiction: 'Contemporary Fiction',
+    historical: 'Historical Fiction', 'magical-realism': 'Magical Realism',
+    'sci-fi': 'Science Fiction', science: 'Science Fiction'
+  };
+  const sourceAlias = genreAliases[slugify(sourceGenre)];
+  const category = exactGenre || (sourceAlias ? catalogTaxonomy.genres.find((genre) => genreAliases[slugify(genre)] === sourceAlias) : null) || catalogTaxonomy.genres[0];
   const categories = Array.isArray(book.categories) && book.categories.length
     ? book.categories.map((item) => slugify(String(item))).filter(Boolean)
     : [slugify(category)];
   if (!categories.includes(slugify(category))) categories.push(slugify(category));
+  const moodText = String(editorial.mood || book.mood || '').trim();
+  const exactMood = catalogTaxonomy.moods.find((mood) => mood.toLocaleLowerCase() === moodText.toLocaleLowerCase());
+  const moodAliases = [
+    [/adventur|bold|wild/i, 'Adventurous & Bold'],
+    [/whimsical|playful|wonder|fairy/i, 'Whimsical & Playful'],
+    [/cozy|comfort|gentle|warm/i, 'Cozy & Comforting'],
+    [/hope|tender|kind|bright|resilien/i, 'Hopeful & Tender'],
+    [/romantic|witty/i, 'Romantic & Witty'],
+    [/mysterious|dream|eerie/i, 'Mysterious & Dreamy'],
+    [/bittersweet|moving/i, 'Bittersweet & Moving'],
+    [/thoughtful|introspect|spare/i, 'Thoughtful & Introspective'],
+    [/reflective|quiet|return/i, 'Quiet & Reflective']
+  ];
+  const inferredMood = exactMood || moodAliases.find(([pattern]) => pattern.test(moodText))?.[1] || 'Quiet & Reflective';
+  const requestedMoods = Array.isArray(book.moods) && book.moods.length ? book.moods : (editorial.mood ? (MOOD_PAIRINGS[inferredMood] || [inferredMood]) : [inferredMood]);
+  const moods = [...new Set(requestedMoods.map((item) => catalogTaxonomy.moods.find((mood) => mood.toLocaleLowerCase() === String(item).trim().toLocaleLowerCase())).filter(Boolean))].slice(0, 3);
+  if (!moods.length) moods.push(catalogTaxonomy.moods[0]);
   return {
     id: String(book.id),
     title,
-    author,
+    author: String(editorial.author || author).trim(),
     category,
+    detailCategory: category,
+    detailMood: moods.join(' · '),
     categories,
-    description: String(book.description || '').trim(),
+    description: String(editorial.shortDescription || book.description || '').trim(),
     cover: coverSources.has(book.cover) ? book.cover : null,
-    year: book.year ? String(book.year) : '',
-    pages: book.pages ? String(book.pages) : '',
-    mood: String(book.mood || 'A little wonder').trim(),
-    isbn: String(book.isbn || '').trim(),
+    year: editorial.year || (book.year ? String(book.year) : ''),
+    yearLabel: String(editorial.yearLabel || 'First published'),
+    pages: editorial.pages || (book.pages ? String(book.pages) : ''),
+    characters: Array.isArray(book.characters) ? book.characters.map((name) => String(name).trim()).filter(Boolean) : (bookCharacters[book.id] || []),
+    moods,
+    authorBio: String(editorial.authorBio || book.authorBio || '').trim(),
+    aboutBook: String(editorial.aboutBook || book.aboutBook || '').trim(),
+    mood: moods[0],
+    isbn: String(editorial.isbn || book.isbn || '').trim(),
     custom: Boolean(book.custom),
     availability: ['available', 'coming-soon', 'hidden'].includes(book.availability) ? book.availability : 'available',
     featured: book.featured !== false
@@ -444,13 +560,6 @@ let catalogIds = new Set(books.map((book) => book.id));
 let catalogControls = readStorage(STORAGE.catalogControls, {});
 if (!catalogControls || typeof catalogControls !== 'object' || Array.isArray(catalogControls)) catalogControls = {};
 catalogControls = { bookOfDay: catalogIds.has(catalogControls.bookOfDay) ? catalogControls.bookOfDay : '' };
-let catalogTaxonomy = readStorage(STORAGE.taxonomy, {});
-if (!catalogTaxonomy || typeof catalogTaxonomy !== 'object' || Array.isArray(catalogTaxonomy)) catalogTaxonomy = {};
-const uniqueLabels = (labels) => [...new Map(labels.map((label) => String(label || '').trim()).filter(Boolean).map((label) => [label.toLocaleLowerCase(), label])).values()].sort((a, b) => a.localeCompare(b));
-catalogTaxonomy = {
-  genres: uniqueLabels([...(Array.isArray(catalogTaxonomy.genres) ? catalogTaxonomy.genres : []), ...books.map((book) => book.category)]),
-  moods: uniqueLabels([...(Array.isArray(catalogTaxonomy.moods) ? catalogTaxonomy.moods : []), ...books.map((book) => book.mood)])
-};
 let shelf = readStorage(STORAGE.shelf, readStorage('read-with-me-shelf-v2', null));
 if (!shelf || typeof shelf !== 'object' || Array.isArray(shelf)) shelf = { ...seedShelf };
 shelf = Object.fromEntries(Object.entries(shelf).filter(([id, status]) => catalogIds.has(id) && ['reading', 'want', 'complete', 'abandoned'].includes(status)));
@@ -474,7 +583,7 @@ collections = collections.slice(0, 30).map((collection, index) => ({
   id: String(collection?.id || `collection-${index + 1}`),
   name: String(collection?.name || '').trim().slice(0, 48),
   books: Array.isArray(collection?.books) ? [...new Set(collection.books.filter((id) => catalogIds.has(id) && Object.hasOwn(shelf, id)))] : [],
-  color: ['sage', 'rose', 'blue', 'sand'].includes(collection?.color) ? collection.color : 'sage',
+  color: ['sage', 'rose', 'blue', 'sand', 'lavender', 'clay', 'sea', 'olive', 'plum'].includes(collection?.color) ? collection.color : 'sage',
   isPublic: Boolean(collection?.isPublic)
 })).filter((collection, index, list) => collection.name && list.findIndex((item) => item.name.toLocaleLowerCase() === collection.name.toLocaleLowerCase()) === index);
 let readingGoal = Number(readStorage(STORAGE.goal, 24));
@@ -565,9 +674,15 @@ readerAnalytics = {
     .slice(0, 200)
     .map((item) => ({ id: String(item.id || makeId('activity')), type: item.type, bookId: item.bookId, date: item.date }))
 };
+let catalogChanges = readStorage(STORAGE.catalogChanges, []);
+if (!Array.isArray(catalogChanges)) catalogChanges = [];
+catalogChanges = catalogChanges.filter((item) => item && typeof item.title === 'string' && ['added', 'edited', 'removed', 'availability', 'featured', 'book-of-day', 'taxonomy'].includes(item.type) && isDateKey(item.date)).slice(0, 100);
 let activeCategory = 'all';
-let activeMood = 'all';
+let generalMoods = catalogTaxonomy.moods;
+let activeMoods = new Set();
+let moodMatchMode = 'any';
 let favoritesOnly = false;
+let activeCollectionFilter = 'all';
 let currentPage = 1;
 const booksPerPage = 8;
 let dialogAction = null;
@@ -596,8 +711,6 @@ function persistCatalogControls() {
 }
 
 function syncCatalogTaxonomy() {
-  catalogTaxonomy.genres = uniqueLabels([...(catalogTaxonomy.genres || []), ...books.map((book) => book.category)]);
-  catalogTaxonomy.moods = uniqueLabels([...(catalogTaxonomy.moods || []), ...books.map((book) => book.mood)]);
   persistCatalogTaxonomy();
 }
 
@@ -634,6 +747,18 @@ function persistPersonalData() {
 function dateKey(date = new Date()) {
   const pad = (value) => String(value).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function recordCatalogChange(type, title) {
+  catalogChanges = [{ id: makeId('catalog-change'), type, title: String(title || 'Catalog settings'), date: dateKey() }, ...catalogChanges].slice(0, 100);
+  writeStorage(STORAGE.catalogChanges, catalogChanges);
+}
+
+function recentCatalogChanges() {
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - 6);
+  const cutoffKey = dateKey(cutoff);
+  return catalogChanges.filter((item) => item.date >= cutoffKey);
 }
 
 function readableDate(value, options = { month: 'short', day: 'numeric', year: 'numeric' }) {
@@ -740,11 +865,16 @@ document.querySelectorAll('#books .book').forEach((book) => {
 });
 
 function openDialog(title, copy, options = {}) {
+  dialog.classList.remove('book-details-dialog');
+  dialog.setAttribute('aria-describedby', 'dialog-copy');
   document.querySelector('#dialog-title').textContent = title;
   document.querySelector('#dialog-copy').textContent = copy;
   const meta = document.querySelector('#dialog-meta');
   meta.textContent = options.meta || '';
   meta.hidden = !options.meta;
+  const bookInfo = document.querySelector('#dialog-book-info');
+  bookInfo.replaceChildren();
+  bookInfo.hidden = true;
   const bookActions = document.querySelector('#dialog-book-actions');
   bookActions.replaceChildren();
   bookActions.hidden = true;
@@ -758,7 +888,7 @@ function openDialog(title, copy, options = {}) {
     input.placeholder = options.input.placeholder || '';
   }
   dialogAction = options.action || null;
-  dialogOK.textContent = options.confirmLabel || 'Lovely';
+  dialogOK.textContent = options.confirmLabel || 'Close';
   dialogCancel.hidden = !dialogAction;
   if (!dialog.open) dialog.showModal();
   if (options.input) document.querySelector('#dialog-input').focus();
@@ -835,132 +965,109 @@ function showBookDetails(book) {
   recordViewed(book.id);
   const shelfStatus = activeRole === 'reader' ? shelf[book.id] : null;
   const statusLabels = { reading: 'Currently Reading', want: 'Want to Read', complete: 'Finished', abandoned: 'Abandoned' };
-  const details = [
-    book.category,
-    book.mood,
-    book.year && `First published ${book.year}`,
-    book.pages && `${book.pages} pages`,
-    book.isbn && `ISBN ${book.isbn}`,
-    shelfStatus && `On your shelf: ${statusLabels[shelfStatus]}${shelfStatus === 'reading' ? ` · ${lastPages[book.id] ? `page ${lastPages[book.id]} · ` : ''}${progress[book.id] ?? 0}% complete` : ''}`,
-    activeRole === 'reader' && reviews[book.id]?.rating && `Your rating: ${reviews[book.id].rating} out of 5`
-  ].filter(Boolean).join('  ·  ');
-  openDialog(book.title, book.description || 'A new story is waiting on these shelves.', { meta: details });
+  openDialog(book.title, '');
+  dialog.classList.add('book-details-dialog');
+  const info = document.querySelector('#dialog-book-info');
+  const card = document.createElement('article');
+  card.className = 'dialog-detail-card';
+  const author = document.createElement('p');
+  author.className = 'dialog-author';
+  author.textContent = `by ${book.author}`;
+  card.append(author);
+
+  const facts = [book.detailCategory || book.category, book.year && `${book.yearLabel || 'First published'} ${book.year}`, book.pages && `${book.pages} pages`, book.detailMood || book.mood, book.isbn && `ISBN ${book.isbn}`].filter(Boolean);
+  if (facts.length) {
+    const factList = document.createElement('ul');
+    factList.className = 'dialog-facts';
+    factList.setAttribute('aria-label', 'Book details');
+    facts.forEach((fact) => {
+      const item = document.createElement('li');
+      item.textContent = fact;
+      factList.append(item);
+    });
+    card.append(factList);
+  }
+
+  const storyHeading = document.createElement('h3');
+  storyHeading.textContent = 'About the story';
+  const story = document.createElement('p');
+  story.className = 'dialog-story';
+  story.textContent = book.aboutBook || book.description || 'A new story is waiting to be discovered.';
+  card.append(storyHeading, story);
+
+  if (book.authorBio) {
+    const authorDetails = document.createElement('details');
+    authorDetails.className = 'dialog-author-details';
+    authorDetails.open = true;
+    const summary = document.createElement('summary');
+    summary.textContent = 'About the author';
+    const biography = document.createElement('p');
+    biography.textContent = book.authorBio;
+    authorDetails.append(summary, biography);
+    card.append(authorDetails);
+  }
+
+  if (shelfStatus) {
+    const status = document.createElement('p');
+    status.className = 'dialog-shelf-status';
+    status.textContent = `On your shelf: ${statusLabels[shelfStatus]}${shelfStatus === 'reading' ? ` · ${lastPages[book.id] ? `page ${lastPages[book.id]} · ` : ''}${progress[book.id] ?? 0}% complete` : ''}`;
+    card.append(status);
+  }
+
+  if (book.characters?.length) {
+    const charactersHeading = document.createElement('h3');
+    charactersHeading.textContent = 'Characters to meet';
+    const characters = document.createElement('p');
+    characters.className = 'dialog-characters';
+    characters.textContent = book.characters.join(' · ');
+    const note = document.createElement('small');
+    note.className = 'dialog-spoiler-note';
+    note.textContent = 'A few names, kept free of story turns.';
+    card.append(charactersHeading, characters, note);
+  }
+
+  info.append(card);
+  info.hidden = false;
+  dialog.setAttribute('aria-describedby', 'dialog-book-info');
   renderBookDialogActions(book);
 }
 
 function renderBookDialogActions(book) {
   const actions = document.querySelector('#dialog-book-actions');
-  if (activeRole !== 'reader') return;
   actions.hidden = false;
-  if (book.availability === 'coming-soon' && !Object.hasOwn(shelf, book.id)) {
-    const note = document.createElement('p'); note.className = 'coming-soon-note'; note.textContent = 'This title is on its way to the Reading Room.'; actions.append(note); return;
-  }
+  const rating = Number(book.averageRating ?? book.rating ?? 0);
+  const stars = document.createElement('div');
+  stars.className = 'dialog-rating';
+  stars.setAttribute('aria-label', rating > 0 ? `Average reader rating ${rating.toFixed(1)} out of 5` : 'No average reader rating yet');
+  const starLine = document.createElement('span');
+  starLine.setAttribute('aria-hidden', 'true');
+  const filledStars = Math.max(0, Math.min(5, Math.round(rating)));
+  starLine.textContent = '★'.repeat(filledStars) + '☆'.repeat(5 - filledStars);
+  const ratingNote = document.createElement('small'); ratingNote.textContent = rating > 0 ? `${rating.toFixed(1)} / 5 reader rating` : 'Reader rating not yet available';
+  stars.append(starLine, ratingNote);
+  actions.append(stars);
+  if (activeRole === 'admin') return;
   const saved = Object.hasOwn(shelf, book.id);
   const save = document.createElement('button');
   save.type = 'button';
-  save.className = 'secondary-action';
+  save.className = 'primary-action dialog-shelf-action';
   save.dataset.dialogSave = book.id;
-  save.textContent = saved ? 'Remove from my shelf' : 'Save to my shelf';
+  save.textContent = activeRole === 'guest' ? 'Log in to add to my shelf' : saved ? 'On your shelf' : book.availability === 'coming-soon' ? 'Coming soon' : 'Add to my shelf';
+  save.disabled = activeRole === 'reader' && book.availability === 'coming-soon' && !saved;
   actions.append(save);
-  if (saved) {
-    const status = document.createElement('label');
-    status.className = 'dialog-status-label';
-    status.textContent = 'Reading status';
-    const select = document.createElement('select');
-    select.dataset.dialogStatus = book.id;
-    select.setAttribute('aria-label', `Reading status for ${book.title}`);
-    [['want', 'Want to read'], ['reading', 'Currently reading'], ['complete', 'Finished'], ['abandoned', 'Abandoned']].forEach(([value, label]) => select.append(new Option(label, value)));
-    select.value = shelf[book.id];
-    status.append(select);
-    actions.append(status);
-    const statusNote = document.createElement('textarea');
-    statusNote.rows = 2;
-    statusNote.maxLength = 180;
-    statusNote.dataset.dialogStatusNote = book.id;
-    statusNote.setAttribute('aria-label', `Private note for changing ${book.title} status`);
-    statusNote.placeholder = 'A short private note about this change (optional)';
-    actions.append(statusNote);
-
-    const progressLabel = document.createElement('label'); progressLabel.className = 'dialog-status-label'; progressLabel.textContent = 'Reading progress';
-    const progressInput = document.createElement('input'); progressInput.type = 'range'; progressInput.min = '0'; progressInput.max = '100'; progressInput.value = String(progress[book.id] || 0);
-    progressInput.dataset.dialogProgress = book.id; progressInput.setAttribute('aria-label', `Reading progress for ${book.title}`); progressLabel.append(progressInput);
-    const progressOutput = document.createElement('small'); progressOutput.dataset.dialogProgressOutput = book.id; progressOutput.textContent = `${progress[book.id] || 0}% complete`; progressLabel.append(progressOutput); actions.append(progressLabel);
-
-    const pageLabel = document.createElement('label'); pageLabel.className = 'dialog-status-label'; pageLabel.textContent = 'Last page read';
-    const pageInput = document.createElement('input'); pageInput.type = 'number'; pageInput.min = '1'; pageInput.max = String(book.pages || 10000); pageInput.value = lastPages[book.id] || '';
-    pageInput.dataset.dialogPage = book.id; pageInput.setAttribute('aria-label', `Last page read in ${book.title}`); pageLabel.append(pageInput); actions.append(pageLabel);
-
-    const noteLabel = document.createElement('label'); noteLabel.className = 'dialog-status-label'; noteLabel.textContent = 'Private shelf note';
-    const noteInput = document.createElement('textarea'); noteInput.rows = 2; noteInput.maxLength = 240; noteInput.value = notes[book.id] || '';
-    noteInput.dataset.dialogShelfNote = book.id; noteInput.setAttribute('aria-label', `Private shelf note for ${book.title}`); noteInput.placeholder = 'A thought you want beside this book'; noteLabel.append(noteInput); actions.append(noteLabel);
-    const saveNote = document.createElement('button'); saveNote.type = 'button'; saveNote.className = 'secondary-action'; saveNote.dataset.saveShelfNote = book.id; saveNote.textContent = 'Save shelf note'; actions.append(saveNote);
-  }
-  const favorite = document.createElement('button');
-  favorite.type = 'button';
-  favorite.className = 'secondary-action';
-  favorite.dataset.dialogFavorite = book.id;
-  favorite.setAttribute('aria-pressed', String(Object.hasOwn(favorites, book.id)));
-  favorite.textContent = Object.hasOwn(favorites, book.id) ? '♥ In favorites' : '♡ Add to favorites';
-  actions.append(favorite);
-
-  const review = reviews[book.id] || { rating: 0, text: '' };
-  const reviewEditor = document.createElement('section');
-  reviewEditor.className = 'dialog-review-editor';
-  reviewEditor.setAttribute('aria-labelledby', 'dialog-review-heading');
-  const heading = document.createElement('h3');
-  heading.id = 'dialog-review-heading';
-  heading.textContent = 'Your private rating and review';
-  const ratingLabel = document.createElement('label');
-  ratingLabel.textContent = 'Rating';
-  const rating = document.createElement('select');
-  rating.dataset.reviewRating = book.id;
-  rating.setAttribute('aria-label', `Your rating for ${book.title}`);
-  rating.append(new Option('No rating yet', '0'));
-  for (let value = 1; value <= 5; value += 1) rating.append(new Option(`${value} out of 5 stars`, String(value)));
-  rating.value = String(review.rating);
-  ratingLabel.append(rating);
-  const textLabel = document.createElement('label');
-  textLabel.textContent = 'Review or reading note';
-  const text = document.createElement('textarea');
-  text.rows = 3;
-  text.maxLength = 1000;
-  text.dataset.reviewText = book.id;
-  text.setAttribute('aria-label', `Your review or reading note for ${book.title}`);
-  text.placeholder = 'What stayed with you?';
-  text.value = review.text;
-  textLabel.append(text);
-  const saveReview = document.createElement('button');
-  saveReview.type = 'button';
-  saveReview.className = 'secondary-action';
-  saveReview.dataset.saveReview = book.id;
-  saveReview.dataset.testid = 'save-review';
-  saveReview.textContent = review.rating || review.text ? 'Save changes to review' : 'Save private review';
-  reviewEditor.append(heading, ratingLabel, textLabel, saveReview);
-  actions.append(reviewEditor);
 }
 
 function categoryLabel(key) {
-  if (categoryLabels[key]) return categoryLabels[key];
-  const book = books.find((item) => item.categories.includes(key) || slugify(item.category) === key);
-  return book ? book.category : key.split('-').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
+  return catalogTaxonomy.genres.find((genre) => slugify(genre) === key) || 'All Genres';
 }
 
 function renderCategoryFilters() {
-  const list = document.querySelector('#category-list');
-  const keys = new Set(books.filter((book) => book.availability !== 'hidden').map((book) => slugify(book.category)));
-  if (activeCategory !== 'all' && !keys.has(activeCategory)) activeCategory = 'all';
-  list.replaceChildren();
-  const filters = [['all', 'All books'], ...[...keys].sort((a, b) => categoryLabel(a).localeCompare(categoryLabel(b))).map((key) => [key, categoryLabel(key)])];
-  filters.forEach(([key, label]) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = `category-chip${activeCategory === key ? ' active' : ''}`;
-    button.dataset.categoryFilter = key;
-    button.dataset.testid = 'category-filter';
-    button.setAttribute('aria-pressed', String(activeCategory === key));
-    button.textContent = label;
-    list.append(button);
-  });
+  const select = document.querySelector('#reader-category-select');
+  const keys = catalogTaxonomy.genres.map((genre) => slugify(genre));
+  if (activeCategory !== 'all' && !keys.includes(activeCategory)) activeCategory = 'all';
+  select.replaceChildren(new Option('All Genres', 'all'));
+  catalogTaxonomy.genres.forEach((genre) => select.append(new Option(genre, slugify(genre))));
+  select.value = activeCategory;
 }
 
 const catalogCoverPanels = {
@@ -1042,13 +1149,36 @@ function renderBookShowcases() {
 }
 
 function renderMoodOptions() {
-  const select = document.querySelector('#reader-mood');
-  const selected = activeMood;
-  const moods = [...new Set(books.filter((book) => book.availability !== 'hidden').map((book) => book.mood).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  select.replaceChildren(new Option('Any mood', 'all'));
-  moods.forEach((mood) => select.append(new Option(mood, mood)));
-  activeMood = moods.includes(selected) ? selected : 'all';
-  select.value = activeMood;
+  const list = document.querySelector('#reader-mood-list');
+  list.replaceChildren();
+  activeMoods = new Set([...activeMoods].filter((mood) => generalMoods.includes(mood)));
+  document.querySelectorAll('[data-mood-match]').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.moodMatch === moodMatchMode));
+  });
+  generalMoods.forEach((mood) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'mood-chip';
+    button.dataset.moodFilter = mood;
+    button.setAttribute('aria-pressed', String(activeMoods.has(mood)));
+    button.textContent = mood;
+    list.append(button);
+  });
+  const selectedWrap = document.querySelector('#selected-moods-wrap');
+  const selectedList = document.querySelector('#selected-moods');
+  selectedList.replaceChildren();
+  [...activeMoods].forEach((mood) => {
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'selected-mood-chip';
+    remove.dataset.removeMood = mood;
+    remove.setAttribute('aria-label', `Remove ${mood} mood filter`);
+    remove.append(document.createTextNode(mood));
+    const mark = document.createElement('span'); mark.setAttribute('aria-hidden', 'true'); mark.textContent = '×';
+    remove.append(mark);
+    selectedList.append(remove);
+  });
+  selectedWrap.hidden = activeMoods.size === 0;
 }
 
 function renderFeaturedBooks() {
@@ -1069,8 +1199,8 @@ function renderFeaturedBooks() {
     card.dataset.author = book.author.toLocaleLowerCase();
     card.dataset.categories = book.categories.join(' ');
     card.dataset.category = slugify(book.category);
-    card.dataset.mood = book.mood.toLocaleLowerCase();
-    card.dataset.searchText = [book.title, book.author, book.category, ...book.categories, book.mood, book.year, book.pages, book.isbn, book.description].filter(Boolean).join(' ').toLocaleLowerCase();
+    card.dataset.moods = book.moods.join('|');
+    card.dataset.searchText = [book.title, book.author, book.category, ...book.categories, ...book.moods, book.year, book.pages, book.isbn, book.description].filter(Boolean).join(' ').toLocaleLowerCase();
 
     const info = document.createElement('div');
     info.className = 'featured-info';
@@ -1110,14 +1240,21 @@ function renderFeaturedBooks() {
     const isFavorite = Object.hasOwn(favorites, book.id);
     favorite.setAttribute('aria-pressed', String(isFavorite));
     favorite.setAttribute('aria-label', `${isFavorite ? 'Remove' : 'Add'} ${book.title} ${isFavorite ? 'from' : 'to'} favorites`);
-    favorite.textContent = isFavorite ? '♥ Saved' : '♡ Favorite';
+    favorite.textContent = isFavorite ? '♥' : '♡';
     favorite.disabled = book.availability === 'coming-soon' && !isSaved;
     actions.append(details);
-    if (activeRole === 'reader') actions.append(save, favorite);
+    if (activeRole === 'reader') {
+      actions.append(save);
+      favorite.classList.add('favorite-card-heart');
+      card.append(favorite);
+    }
     info.append(tag, title, author, description, actions);
     card.append(createBookCover(book), info);
     grid.append(card);
   });
+  const favoriteCount = Object.keys(favorites).length;
+  document.querySelector('#header-favorite-count').textContent = String(favoriteCount);
+  document.querySelector('#profile-favorite-count').textContent = String(favoriteCount);
   updateFeaturedBooks();
 }
 
@@ -1133,7 +1270,11 @@ function updateFeaturedBooks() {
     ].filter(Boolean).join(' ').toLocaleLowerCase() : '';
     const textMatch = !term || `${card.dataset.searchText} ${privateSearch}`.includes(term);
     const categoryMatch = activeCategory === 'all' || card.dataset.category === activeCategory;
-    const moodMatch = activeMood === 'all' || card.dataset.mood === activeMood.toLocaleLowerCase();
+    const cardMoods = (card.dataset.moods || '').split('|');
+    const selectedMoods = [...activeMoods];
+    const moodMatch = selectedMoods.length === 0 || (moodMatchMode === 'all'
+      ? selectedMoods.every((mood) => cardMoods.includes(mood))
+      : selectedMoods.some((mood) => cardMoods.includes(mood)));
     const favoriteMatch = !favoritesOnly || Object.hasOwn(favorites, card.dataset.bookId);
     return textMatch && categoryMatch && moodMatch && favoriteMatch;
   });
@@ -1150,7 +1291,7 @@ function updateFeaturedBooks() {
   }
   const filterLabels = [];
   if (activeCategory !== 'all') filterLabels.push(categoryLabel(activeCategory));
-  if (activeMood !== 'all') filterLabels.push(activeMood);
+  if (activeMoods.size) filterLabels.push(...activeMoods);
   if (favoritesOnly) filterLabels.push('favorites');
   if (term) filterLabels.push(`“${term}”`);
   document.querySelector('#results-count').textContent = matches.length
@@ -1167,12 +1308,18 @@ function updateFeaturedBooks() {
 function renderShelf() {
   const grid = document.querySelector('#saved-grid');
   grid.replaceChildren();
+  if (activeCollectionFilter !== 'all' && !collections.some((collection) => collection.id === activeCollectionFilter)) activeCollectionFilter = 'all';
   const allSavedBooks = books.filter((book) => Object.hasOwn(shelf, book.id));
   const term = document.querySelector('#shelf-search').value.trim().toLocaleLowerCase();
   const savedBooks = allSavedBooks.filter((book) => {
     const collectionNames = collections.filter((collection) => collection.books.includes(book.id)).map((collection) => collection.name).join(' ');
-    return `${book.title} ${book.author} ${book.category} ${notes[book.id] || ''} ${collectionNames}`.toLocaleLowerCase().includes(term);
+    const collectionMatch = activeCollectionFilter === 'all' || collections.find((collection) => collection.id === activeCollectionFilter)?.books.includes(book.id);
+    return collectionMatch && `${book.title} ${book.author} ${book.category} ${notes[book.id] || ''} ${collectionNames}`.toLocaleLowerCase().includes(term);
   });
+  const activeCollection = collections.find((collection) => collection.id === activeCollectionFilter);
+  const collectionNote = document.querySelector('#collection-view-note');
+  collectionNote.hidden = !activeCollection;
+  document.querySelector('#collection-view-name').textContent = activeCollection ? `Showing books in “${activeCollection.name}”` : '';
   savedBooks.forEach((book, index) => {
     const card = document.createElement('article');
     card.className = 'saved-book';
@@ -1267,6 +1414,11 @@ function renderShelf() {
 function renderMyReviews() {
   const list = document.querySelector('#my-reviews-list');
   list.replaceChildren();
+  const reviewSelect = document.querySelector('#review-book');
+  const selectedReviewBook = reviewSelect.value;
+  reviewSelect.replaceChildren(new Option('Choose a book', ''));
+  [...books].sort((a, b) => a.title.localeCompare(b.title)).forEach((book) => reviewSelect.append(new Option(`${book.title} — ${book.author}`, book.id)));
+  if (catalogIds.has(selectedReviewBook)) reviewSelect.value = selectedReviewBook;
   const entries = Object.entries(reviews)
     .map(([id, review]) => ({ book: books.find((item) => item.id === id), review }))
     .filter((entry) => entry.book)
@@ -1371,6 +1523,8 @@ function renderTitleRequests() {
   });
   document.querySelector('#admin-request-count').textContent = String(titleRequests.length);
   document.querySelector('#admin-requests-empty').hidden = titleRequests.length > 0;
+  const pendingMetric = document.querySelector('#admin-pending-count');
+  if (pendingMetric) pendingMetric.textContent = String(titleRequests.filter((request) => request.status === 'new').length);
 }
 
 function renderCollections() {
@@ -1407,11 +1561,10 @@ function renderCollections() {
     const theme = document.createElement('label');
     theme.className = 'collection-theme'; theme.textContent = 'Cover tone';
     const themeSelect = document.createElement('select'); themeSelect.dataset.collectionTheme = collection.id;
-    [['sage', 'Sage'], ['rose', 'Rose'], ['blue', 'Blue'], ['sand', 'Sand']].forEach(([value, label]) => themeSelect.append(new Option(label, value)));
+    [['sage', 'Sage'], ['rose', 'Rose'], ['blue', 'Blue'], ['sand', 'Sand'], ['lavender', 'Lavender'], ['clay', 'Clay'], ['sea', 'Sea glass'], ['olive', 'Olive'], ['plum', 'Plum']].forEach(([value, label]) => themeSelect.append(new Option(label, value)));
     themeSelect.value = collection.color || 'sage'; theme.append(themeSelect);
-    const publicLabel = document.createElement('label'); publicLabel.className = 'collection-public';
-    const publicToggle = document.createElement('input'); publicToggle.type = 'checkbox'; publicToggle.checked = Boolean(collection.isPublic); publicToggle.dataset.collectionPublic = collection.id;
-    publicLabel.append(publicToggle, document.createTextNode(' Shareable'));
+    const view = document.createElement('button'); view.type = 'button'; view.className = 'secondary-action'; view.dataset.viewCollection = collection.id; view.textContent = 'View books';
+    const publicToggle = document.createElement('button'); publicToggle.type = 'button'; publicToggle.className = 'secondary-action'; publicToggle.dataset.toggleCollectionPublic = collection.id; publicToggle.textContent = collection.isPublic ? 'Keep private' : 'Make shareable';
     const rename = document.createElement('button');
     rename.type = 'button';
     rename.className = 'secondary-action';
@@ -1423,7 +1576,7 @@ function renderCollections() {
     remove.dataset.deleteCollection = collection.id;
     remove.textContent = 'Delete';
     remove.setAttribute('aria-label', `Delete ${collection.name} collection`);
-    actions.append(theme, publicLabel, rename, remove);
+    actions.append(view, theme, publicToggle, rename, remove);
     card.append(heading, bookList, actions);
     list.append(card);
   });
@@ -1569,7 +1722,7 @@ function renderSuggestions() {
   }
   const candidates = availableBooks.filter((book) => !['want', 'reading', 'complete', 'abandoned'].includes(shelf[book.id]));
   const ranked = candidates.map((book) => {
-    const moodMatch = preferredMoods.some((mood) => mood.toLocaleLowerCase() === (book.mood || '').toLocaleLowerCase());
+    const moodMatch = preferredMoods.some((mood) => book.moods.includes(mood));
     const categoryMatch = (book.categories || []).some((category) => preferredCategories.includes(category));
     const reviewSignal = reviews[book.id]?.rating || 0;
     const moodText = (book.mood || '').toLocaleLowerCase();
@@ -1765,18 +1918,20 @@ function renderSessionBookOptions() {
   const currentSession = sessionSelect.value;
   const currentJournal = journalSelect.value;
   const sorted = [...books].sort((a, b) => a.title.localeCompare(b.title));
-  sessionSelect.replaceChildren(new Option('Choose a book', ''));
-  journalSelect.replaceChildren(new Option('No book attached', ''));
+  const shelfBooks = sorted.filter((book) => Object.hasOwn(shelf, book.id));
+  sessionSelect.replaceChildren(new Option('Choose a book from your shelf', ''));
+  journalSelect.replaceChildren(new Option('Choose a book', ''));
+  shelfBooks.forEach((book) => sessionSelect.append(new Option(`${book.title} — ${book.author}`, book.id)));
   sorted.forEach((book) => {
-    sessionSelect.append(new Option(`${book.title} — ${book.author}`, book.id));
     journalSelect.append(new Option(`${book.title} — ${book.author}`, book.id));
   });
-  if (catalogIds.has(currentSession)) sessionSelect.value = currentSession;
+  if (Object.hasOwn(shelf, currentSession)) sessionSelect.value = currentSession;
   if (catalogIds.has(currentJournal)) journalSelect.value = currentJournal;
 }
 
 function renderSessionHistory() {
   const history = document.querySelector('#session-history');
+  document.querySelector('#header-session-count').textContent = String(sessions.length);
   history.replaceChildren();
   const ordered = [...sessions].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
   document.querySelector('#session-empty').hidden = ordered.length > 0;
@@ -2090,128 +2245,225 @@ function renderAdminReading() {
 }
 
 function renderCategoryOptions() {
-  const datalist = document.querySelector('#category-options');
-  const categories = new Map(catalogTaxonomy.genres.map((label) => [slugify(label), label]));
-  books.forEach((book) => categories.set(slugify(book.category), book.category));
-  datalist.replaceChildren();
-  [...categories.values()].sort().forEach((category) => {
-    const option = document.createElement('option');
-    option.value = category;
-    datalist.append(option);
-  });
-  const moods = document.querySelector('#mood-options');
-  moods.replaceChildren();
-  uniqueLabels([...catalogTaxonomy.moods, ...books.map((book) => book.mood)]).forEach((mood) => {
-    moods.append(new Option(mood, mood));
+  const genreSelect = document.querySelector('#book-category');
+  const previousGenre = genreSelect.value;
+  genreSelect.replaceChildren(new Option('Choose a genre', ''), ...catalogTaxonomy.genres.map((genre) => new Option(genre, genre)));
+  genreSelect.value = catalogTaxonomy.genres.includes(previousGenre) ? previousGenre : '';
+
+  const moodList = document.querySelector('#book-mood-options');
+  const selectedMoods = new Set([...moodList.querySelectorAll('[data-book-mood]:checked')].map((input) => input.value));
+  moodList.replaceChildren();
+  catalogTaxonomy.moods.forEach((mood, index) => {
+    const label = document.createElement('label');
+    label.className = 'book-mood-option';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.name = 'book-moods';
+    input.value = mood;
+    input.dataset.bookMood = mood;
+    input.checked = selectedMoods.has(mood);
+    input.id = `book-mood-${index + 1}`;
+    const text = document.createElement('span'); text.textContent = mood;
+    label.append(input, text);
+    moodList.append(label);
   });
   renderTaxonomyLists();
 }
 
+function selectedBookMoods() {
+  return [...document.querySelectorAll('#book-mood-options [data-book-mood]:checked')].map((input) => input.value);
+}
+
 function renderTaxonomyLists() {
-  const types = [['genre', catalogTaxonomy.genres], ['mood', catalogTaxonomy.moods]];
-  let count = 0;
-  types.forEach(([type, labels]) => {
-    const target = document.querySelector(type === 'genre' ? '#genre-list' : '#mood-list');
+  [['genre-list', 'genre', catalogTaxonomy.genres], ['mood-list', 'mood', catalogTaxonomy.moods]].forEach(([id, type, labels]) => {
+    const target = document.querySelector(`#${id}`);
     target.replaceChildren();
     labels.forEach((label) => {
-      count += 1;
-      const row = document.createElement('div'); row.className = 'taxonomy-row';
-      const name = document.createElement('span'); name.textContent = label;
-      const actions = document.createElement('div');
-      const rename = document.createElement('button'); rename.type = 'button'; rename.className = 'text-action'; rename.dataset.renameTaxonomy = type; rename.dataset.taxonomyLabel = label; rename.textContent = 'Rename';
-      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'delete-action'; remove.dataset.removeTaxonomy = type; remove.dataset.taxonomyLabel = label; remove.textContent = 'Remove';
-      actions.append(rename, remove); row.append(name, actions); target.append(row);
+      const usage = type === 'genre'
+        ? books.filter((book) => book.category === label).length
+        : books.filter((book) => book.moods.includes(label)).length;
+      const item = document.createElement('div');
+      item.className = 'taxonomy-entry';
+      const copy = document.createElement('div');
+      copy.className = 'taxonomy-entry-copy';
+      const name = document.createElement('b'); name.textContent = label;
+      const count = document.createElement('small'); count.textContent = `${usage} ${usage === 1 ? 'book' : 'books'}`;
+      copy.append(name, count);
+      const actions = document.createElement('div'); actions.className = 'taxonomy-entry-actions';
+      const rename = document.createElement('button'); rename.type = 'button'; rename.className = 'secondary-action'; rename.dataset.taxonomyRename = type; rename.dataset.taxonomyValue = label; rename.textContent = 'Rename';
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'delete-action'; remove.dataset.taxonomyRemove = type; remove.dataset.taxonomyValue = label; remove.textContent = 'Remove';
+      remove.disabled = usage > 0 || labels.length <= 1;
+      remove.title = usage ? 'Reassign books using this label before removing it.' : labels.length <= 1 ? 'At least one label must remain.' : `Remove ${label}`;
+      actions.append(rename, remove);
+      item.append(copy, actions);
+      target.append(item);
     });
   });
-  document.querySelector('#taxonomy-empty').hidden = count > 0;
+  document.querySelector('#taxonomy-empty').hidden = catalogTaxonomy.genres.length > 0 || catalogTaxonomy.moods.length > 0;
+  if (!document.querySelector('#taxonomy-add-form')) {
+    const form = document.createElement('form');
+    form.id = 'taxonomy-add-form';
+    form.className = 'taxonomy-add-form';
+    const typeLabel = document.createElement('label'); typeLabel.textContent = 'Label type';
+    const type = document.createElement('select'); type.id = 'taxonomy-add-type'; type.name = 'type';
+    type.append(new Option('Genre', 'genres'), new Option('Reading mood', 'moods'));
+    typeLabel.append(type);
+    const nameLabel = document.createElement('label'); nameLabel.textContent = 'New label';
+    const name = document.createElement('input'); name.id = 'taxonomy-add-label'; name.name = 'label'; name.maxLength = 48; name.required = true; name.placeholder = 'A clear name for readers';
+    nameLabel.append(name);
+    const add = document.createElement('button'); add.type = 'submit'; add.className = 'secondary-action'; add.textContent = 'Add label';
+    const status = document.createElement('p'); status.id = 'taxonomy-add-status'; status.className = 'form-status'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+    form.append(typeLabel, nameLabel, add, status);
+    document.querySelector('.admin-taxonomy').append(form);
+  }
 }
+
+function commitTaxonomyChange(messageText) {
+  generalMoods = catalogTaxonomy.moods;
+  activeMoods = new Set([...activeMoods].filter((mood) => catalogTaxonomy.moods.includes(mood)));
+  if (activeCategory !== 'all' && !catalogTaxonomy.genres.some((genre) => slugify(genre) === activeCategory)) activeCategory = 'all';
+  persistCatalogTaxonomy();
+  persistBooks();
+  recordCatalogChange('taxonomy', 'Genre and mood labels');
+  renderEverything();
+  showToast(messageText);
+}
+
+function addTaxonomyLabel(type, value) {
+  const label = String(value || '').trim().slice(0, 48);
+  const labels = catalogTaxonomy[type];
+  if (!['genres', 'moods'].includes(type) || !label) return 'Enter a label name first.';
+  if (labels.some((item) => item.toLocaleLowerCase() === label.toLocaleLowerCase())) return 'That label is already in the list.';
+  if (labels.length >= 40) return 'This list has reached its limit.';
+  catalogTaxonomy[type] = [...labels, label];
+  commitTaxonomyChange(`${label} was added to the shared labels.`);
+  return '';
+}
+
+function renameTaxonomyLabel(type, previous, value) {
+  const label = String(value || '').trim().slice(0, 48);
+  const labels = catalogTaxonomy[type];
+  if (!label) { showToast('Enter a label name first.', 'error'); return; }
+  if (labels.some((item) => item !== previous && item.toLocaleLowerCase() === label.toLocaleLowerCase())) { showToast('That label is already in the list.', 'error'); return; }
+  if (label === previous) return;
+  catalogTaxonomy[type] = labels.map((item) => item === previous ? label : item);
+  if (type === 'genres') {
+    const previousKey = slugify(previous);
+    books = books.map((book) => {
+      if (book.category !== previous) return book;
+      const categories = new Set((book.categories || []).filter((category) => category !== previousKey));
+      categories.add(slugify(label));
+      return normalizeBook({ ...book, category: label, categories: [...categories] });
+    });
+    if (activeCategory === previousKey) activeCategory = slugify(label);
+  } else {
+    books = books.map((book) => {
+      if (!book.moods.includes(previous)) return book;
+      const moods = [...new Set(book.moods.map((mood) => mood === previous ? label : mood))].slice(0, 3);
+      return normalizeBook({ ...book, moods, mood: moods[0] });
+    });
+    activeMoods = new Set([...activeMoods].map((mood) => mood === previous ? label : mood));
+  }
+  commitTaxonomyChange(`${previous} is now ${label}.`);
+}
+
+function removeTaxonomyLabel(type, label) {
+  const labels = catalogTaxonomy[type];
+  if (!labels || labels.length <= 1) { showToast('Keep at least one label in each list.', 'error'); return; }
+  const usage = type === 'genres'
+    ? books.filter((book) => book.category === label).length
+    : books.filter((book) => book.moods.includes(label)).length;
+  if (usage) { showToast('Reassign books using this label before removing it.', 'error'); return; }
+  openDialog('Remove this label?', `“${label}” will be removed from the shared discovery choices.`, {
+    confirmLabel: 'Remove label',
+    action: () => {
+      catalogTaxonomy[type] = labels.filter((item) => item !== label);
+      commitTaxonomyChange(`${label} was removed.`);
+    }
+  });
+}
+
+renderTaxonomyLists();
+document.querySelector('#taxonomy-add-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const input = document.querySelector('#taxonomy-add-label');
+  const status = document.querySelector('#taxonomy-add-status');
+  const error = addTaxonomyLabel(document.querySelector('#taxonomy-add-type').value, input.value);
+  status.textContent = error;
+  status.classList.toggle('is-error', Boolean(error));
+  if (!error) input.value = '';
+});
+
+document.querySelector('.admin-taxonomy').addEventListener('click', (event) => {
+  const rename = event.target.closest('[data-taxonomy-rename]');
+  if (rename) {
+    const type = rename.dataset.taxonomyRename === 'genre' ? 'genres' : 'moods';
+    const previous = rename.dataset.taxonomyValue;
+    openDialog('Rename shared label', 'The new name will be applied to the books that use this label.', {
+      input: { label: 'Label name', value: previous, maxLength: 48 },
+      confirmLabel: 'Save name',
+      action: () => renameTaxonomyLabel(type, previous, document.querySelector('#dialog-input').value)
+    });
+    return;
+  }
+  const remove = event.target.closest('[data-taxonomy-remove]');
+  if (remove && !remove.disabled) removeTaxonomyLabel(remove.dataset.taxonomyRemove === 'genre' ? 'genres' : 'moods', remove.dataset.taxonomyValue);
+});
 
 function renderAdminCuration() {
   const select = document.querySelector('#admin-book-of-day');
   const available = books.filter((book) => book.availability === 'available');
   select.replaceChildren(new Option('Choose automatically each day', ''), ...available.map((book) => new Option(`${book.title} — ${book.author}`, book.id)));
   select.value = available.some((book) => book.id === catalogControls.bookOfDay) ? catalogControls.bookOfDay : '';
+  document.querySelector('#curation-empty').hidden = available.length > 0;
+  document.querySelector('#save-book-of-day').disabled = available.length === 0;
 }
-
-function renameCatalogLabel(type, oldLabel, newLabel) {
-  const clean = newLabel.trim().slice(0, 40);
-  if (!clean) { showToast('Enter a label before saving.', 'error'); return; }
-  const key = type === 'genre' ? 'genres' : 'moods';
-  if (catalogTaxonomy[key].some((label) => label.toLocaleLowerCase() === clean.toLocaleLowerCase() && label !== oldLabel)) {
-    showToast('That label is already in the list.', 'error'); return;
-  }
-  catalogTaxonomy[key] = catalogTaxonomy[key].map((label) => label === oldLabel ? clean : label);
-  if (type === 'genre') {
-    const from = slugify(oldLabel); const to = slugify(clean);
-    books = books.map((book) => book.category.toLocaleLowerCase() === oldLabel.toLocaleLowerCase()
-      ? normalizeBook({ ...book, category: clean, categories: book.categories.map((item) => item === from ? to : item) }) : book);
-  } else {
-    books = books.map((book) => book.mood.toLocaleLowerCase() === oldLabel.toLocaleLowerCase() ? normalizeBook({ ...book, mood: clean }) : book);
-  }
-  persistBooks(); persistCatalogTaxonomy(); renderEverything(); showToast(`${oldLabel} was renamed to ${clean}.`);
-}
-
-document.querySelector('#taxonomy-form').addEventListener('submit', (event) => {
-  event.preventDefault();
-  const type = document.querySelector('#taxonomy-type').value;
-  const key = type === 'genre' ? 'genres' : 'moods';
-  const label = document.querySelector('#taxonomy-name').value.trim().slice(0, 40);
-  if (!label || catalogTaxonomy[key].some((item) => item.toLocaleLowerCase() === label.toLocaleLowerCase())) { showToast('Enter a new label that is not already in this list.', 'error'); return; }
-  catalogTaxonomy[key] = uniqueLabels([...catalogTaxonomy[key], label]);
-  persistCatalogTaxonomy(); document.querySelector('#taxonomy-name').value = ''; renderEverything(); showToast(`${label} was added to discovery.`);
-});
-
-document.querySelector('.taxonomy-lists').addEventListener('click', (event) => {
-  const rename = event.target.closest('[data-rename-taxonomy]');
-  if (rename) {
-    const type = rename.dataset.renameTaxonomy; const label = rename.dataset.taxonomyLabel;
-    openDialog(`Rename ${label}`, 'Books using this label will be updated in the catalog.', {
-      input: { label: 'New label', value: label, maxLength: 40 }, confirmLabel: 'Save label',
-      action: () => renameCatalogLabel(type, label, document.querySelector('#dialog-input').value)
-    });
-    return;
-  }
-  const remove = event.target.closest('[data-remove-taxonomy]');
-  if (!remove) return;
-  const type = remove.dataset.removeTaxonomy; const label = remove.dataset.taxonomyLabel;
-  const inUse = books.some((book) => type === 'genre' ? book.category.toLocaleLowerCase() === label.toLocaleLowerCase() : book.mood.toLocaleLowerCase() === label.toLocaleLowerCase());
-  if (inUse) { showToast(`Books still use ${label}. Rename it to update those records.`, 'error'); return; }
-  const key = type === 'genre' ? 'genres' : 'moods';
-  catalogTaxonomy[key] = catalogTaxonomy[key].filter((item) => item !== label);
-  persistCatalogTaxonomy(); renderEverything(); showToast(`${label} was removed from discovery.`);
-});
 
 document.querySelector('#save-book-of-day').addEventListener('click', () => {
+  const previous = catalogControls.bookOfDay;
   const selected = document.querySelector('#admin-book-of-day').value;
   catalogControls.bookOfDay = books.some((book) => book.id === selected && book.availability === 'available') ? selected : '';
   persistCatalogControls(); renderBookOfDay();
+  if (previous !== catalogControls.bookOfDay) recordCatalogChange('book-of-day', books.find((book) => book.id === catalogControls.bookOfDay)?.title || 'Automatic daily selection');
   document.querySelector('#curation-status').textContent = selected ? 'The daily selection is saved.' : 'A fresh daily selection will be chosen each day.';
+  renderAdminCatalogChanges();
 });
 
 function renderAdminCatalog() {
   const list = document.querySelector('#library-list');
   const term = document.querySelector('#search').value.trim().toLocaleLowerCase();
-  const filtered = books.filter((book) => `${book.title} ${book.author} ${book.category} ${book.mood} ${book.year} ${book.pages} ${book.isbn} ${book.availability} ${book.featured ? 'featured' : ''}`.toLocaleLowerCase().includes(term));
+  const filtered = books.filter((book) => `${book.title} ${book.author} ${book.category} ${book.moods.join(' ')} ${book.description} ${book.year} ${book.pages} ${book.isbn} ${book.availability} ${book.featured ? 'featured' : ''}`.toLocaleLowerCase().includes(term));
   const sortMode = document.querySelector('#admin-sort').value;
   if (sortMode === 'featured') filtered.sort((a, b) => Number(b.featured) - Number(a.featured) || a.title.localeCompare(b.title));
   if (sortMode === 'title') filtered.sort((a, b) => a.title.localeCompare(b.title));
   if (sortMode === 'author') filtered.sort((a, b) => a.author.localeCompare(b.author) || a.title.localeCompare(b.title));
   if (sortMode === 'newest') filtered.sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0) || a.title.localeCompare(b.title));
   list.replaceChildren();
+  const tableHead = document.createElement('div');
+  tableHead.className = 'admin-book-table-head';
+  tableHead.setAttribute('aria-hidden', 'true');
+  ['Title', 'Author', 'Genre', 'Reading moods', 'Reader status', 'Actions'].forEach((label) => {
+    const cell = document.createElement('span'); cell.textContent = label; tableHead.append(cell);
+  });
+  list.append(tableHead);
   filtered.forEach((book) => {
     const row = document.createElement('article');
     row.className = 'admin-book-row';
     row.dataset.bookId = book.id;
     row.dataset.testid = 'catalog-item';
-    const details = document.createElement('div');
-    details.className = 'admin-book-details';
-    const title = document.createElement('b');
-    title.textContent = book.title;
-    const byline = document.createElement('span');
-    byline.textContent = [book.author, book.category, book.mood, book.year && `First published ${book.year}`, book.pages && `${book.pages} pages`, book.isbn && `ISBN ${book.isbn}`, book.custom ? 'Custom book' : 'Original catalog'].filter(Boolean).join(' · ');
-    const note = document.createElement('small');
-    note.textContent = book.description || 'No description added.';
-    details.append(title, byline, note);
+    const titleCell = document.createElement('div'); titleCell.className = 'admin-book-cell admin-book-title-cell'; titleCell.dataset.label = 'Title';
+    const title = document.createElement('b'); title.textContent = book.title;
+    const note = document.createElement('small'); note.textContent = book.year ? `First published ${book.year}` : (book.description || 'No story note');
+    titleCell.append(title, note);
+    const authorCell = document.createElement('span'); authorCell.className = 'admin-book-cell'; authorCell.dataset.label = 'Author'; authorCell.textContent = book.author;
+    const genreCell = document.createElement('span'); genreCell.className = 'admin-book-cell'; genreCell.dataset.label = 'Genre'; genreCell.textContent = book.category;
+    const moodCell = document.createElement('span'); moodCell.className = 'admin-book-cell admin-moods-cell'; moodCell.dataset.label = 'Reading moods'; moodCell.textContent = book.moods.join(' · ');
+    const statusCell = document.createElement('div'); statusCell.className = 'admin-book-cell admin-status-cell'; statusCell.dataset.label = 'Reader status';
+    const badges = document.createElement('div'); badges.className = 'admin-state-badges';
+    const availabilityBadge = document.createElement('span'); availabilityBadge.className = `admin-status-badge ${book.availability}`;
+    availabilityBadge.textContent = { available: 'Available', 'coming-soon': 'Coming soon', hidden: 'Hidden' }[book.availability] || 'Available';
+    badges.append(availabilityBadge);
+    if (book.featured) { const featuredBadge = document.createElement('span'); featuredBadge.className = 'admin-status-badge featured'; featuredBadge.textContent = 'Featured'; badges.append(featuredBadge); }
     const actions = document.createElement('div');
     actions.className = 'admin-book-actions';
     const edit = document.createElement('button');
@@ -2233,35 +2485,63 @@ function renderAdminCatalog() {
     availability.setAttribute('aria-label', `Reader availability for ${book.title}`);
     [['available', 'Available'], ['coming-soon', 'Coming Soon'], ['hidden', 'Hidden']].forEach(([value, label]) => availability.append(new Option(label, value)));
     availability.value = book.availability;
+    availability.dataset.label = 'Reader status';
     const featuredLabel = document.createElement('label'); featuredLabel.className = 'admin-featured-toggle';
     const featured = document.createElement('input'); featured.type = 'checkbox'; featured.checked = book.featured; featured.dataset.bookFeatured = book.id;
     featured.setAttribute('aria-label', `Include ${book.title} in Featured sections`);
     featuredLabel.append(featured, document.createTextNode(' Featured'));
-    actions.append(edit, remove, availability, featuredLabel);
-    row.append(details, actions);
+    featuredLabel.dataset.label = 'Featured';
+    statusCell.append(badges, availability, featuredLabel);
+    actions.append(edit, remove);
+    actions.dataset.label = 'Actions';
+    row.append(titleCell, authorCell, genreCell, moodCell, statusCell, actions);
     list.append(row);
   });
-  document.querySelector('#no-results').hidden = filtered.length > 0;
+  tableHead.hidden = filtered.length === 0;
+  const emptyPanel = document.querySelector('#no-results');
+  const hasCatalog = books.length > 0;
+  emptyPanel.hidden = filtered.length > 0;
+  document.querySelector('#no-results-copy').textContent = hasCatalog
+    ? `No books match “${term}”. Clear the search to see the full catalog.`
+    : 'The catalog is empty. Add a book when you are ready to begin.';
+  document.querySelector('#clear-admin-search').hidden = !hasCatalog || !term;
   document.querySelector('#catalog-count').textContent = String(books.length);
-  const landingCount = document.querySelector('#landing-book-count');
-  if (landingCount) landingCount.textContent = String(books.length);
-  document.querySelector('#custom-book-count').textContent = String(books.filter((book) => book.custom).length);
   document.querySelector('#admin-session-count').textContent = String(sessions.length);
+  const savedCount = Object.keys(shelf).filter((id) => catalogIds.has(id)).length;
+  document.querySelector('#admin-saved-count').textContent = String(savedCount);
+  renderAdminCatalogChanges();
   renderCategoryOptions();
+}
+
+function renderAdminCatalogChanges() {
+  const list = document.querySelector('#admin-catalog-changes');
+  if (!list) return;
+  const recent = recentCatalogChanges();
+  document.querySelector('#admin-recent-change-count').textContent = String(recent.length);
+  list.replaceChildren();
+  document.querySelector('#admin-catalog-changes-empty').hidden = recent.length > 0;
+  const labels = { added: 'Added', edited: 'Updated', removed: 'Removed', availability: 'Changed reader status for', featured: 'Changed featured setting for', 'book-of-day': 'Set Book of the Day to', taxonomy: 'Updated shared labels' };
+  recent.slice(0, 5).forEach((change) => {
+    const item = document.createElement('article'); item.className = 'admin-change-row';
+    const copy = document.createElement('p'); copy.textContent = `${labels[change.type] || 'Updated'} ${change.title}`;
+    const date = document.createElement('time'); date.dateTime = change.date; date.textContent = readableDate(change.date, { month: 'short', day: 'numeric' });
+    item.append(copy, date); list.append(item);
+  });
 }
 
 function updateBookPreview() {
   const title = document.querySelector('#book-title').value.trim();
   const author = document.querySelector('#book-author').value.trim();
-  const category = document.querySelector('#book-category').value.trim() || 'Genre';
-  const mood = document.querySelector('#book-mood').value.trim() || 'Reading mood';
+  const category = document.querySelector('#book-category').value || 'Choose a genre';
+  const moods = selectedBookMoods();
+  const mood = moods.length ? moods.join(' · ') : 'Choose one to three moods';
   const description = document.querySelector('#book-description').value.trim();
   document.querySelector('#preview-title').textContent = title || 'Your book will appear here';
   document.querySelector('#preview-author').textContent = author || 'Author name';
   document.querySelector('#preview-meta').textContent = `${category} · ${mood}`;
   document.querySelector('#preview-description').textContent = description || 'Add a few details to preview how this story will look in the collection.';
   const coverSlot = document.querySelector('#preview-cover-slot');
-  const previewBook = { id: `preview-${title || 'new-story'}`, title: title || 'A New Story', author: author || 'Your Name', category, mood, description };
+  const previewBook = { id: `preview-${title || 'new-story'}`, title: title || 'A New Story', author: author || 'Your Name', category, mood, moods, description };
   const cover = createBookCover(previewBook);
   cover.classList.add('preview-cover');
   coverSlot.replaceChildren(cover);
@@ -2296,7 +2576,7 @@ function renderAdminAnalytics() {
 
   const moodCounts = new Map();
   savedBooks.forEach(({ book, count }) => {
-    if (book.mood) moodCounts.set(book.mood, (moodCounts.get(book.mood) || 0) + count);
+    book.moods.forEach((mood) => moodCounts.set(mood, (moodCounts.get(mood) || 0) + count));
   });
   const popularMoods = [...moodCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([mood, count]) => `${mood} · ${count} ${count === 1 ? 'save' : 'saves'}`);
   renderInsightList(document.querySelector('#insight-popular-moods'), popularMoods, 'Reading moods will emerge as shelves take shape.');
@@ -2350,6 +2630,100 @@ function renderEverything() {
   updateBookPreview();
 }
 
+let activeAdminPanel = 'catalog';
+function setAdminPanel(panel) {
+  activeAdminPanel = ['catalog', 'editor', 'curation', 'taxonomy', 'suggestions'].includes(panel) ? panel : 'catalog';
+  document.querySelectorAll('#library [data-admin-panel]').forEach((section) => { section.hidden = section.dataset.adminPanel !== activeAdminPanel; });
+  document.querySelectorAll('[data-admin-panel-button]').forEach((button) => {
+    const selected = button.dataset.adminPanelButton === activeAdminPanel;
+    button.setAttribute('aria-pressed', String(selected));
+  });
+  const context = document.querySelector('#admin-page-context');
+  if (context && activeRole === 'admin' && activePage === 'manage') {
+    const editorLabel = document.querySelector('#book-edit-id')?.value ? 'Edit book' : document.querySelector('#book-suggestion-id')?.value ? 'Convert suggestion' : 'Add book';
+    const labels = { catalog: 'Catalog', curation: 'Featured & daily', taxonomy: 'Genres & moods', suggestions: 'Reader suggestions', editor: editorLabel };
+    context.textContent = `Manage Books / ${labels[activeAdminPanel] || 'Catalog'}`;
+  }
+}
+
+function prepareAdminWorkspace() {
+  const dashboardTop = document.querySelector('.dashboard-top');
+  const context = document.createElement('span');
+  context.id = 'admin-page-context';
+  context.className = 'admin-page-context';
+  context.textContent = 'Admin Home';
+  dashboardTop.insertBefore(context, document.querySelector('#logout'));
+
+  const welcome = document.querySelector('.welcome-row[data-admin-view="home"]');
+  welcome.querySelector('.eyebrow').textContent = 'A QUIET VIEW OF THE LIBRARY';
+  welcome.querySelector('h1').firstChild.textContent = 'Admin Home';
+  document.querySelector('#member-name').hidden = true;
+  welcome.querySelector('p:not(.eyebrow)').textContent = 'A private overview of this browser’s catalog and reader activity.';
+  const oldReaderDashboard = document.querySelector('.dashboard-grid[data-admin-view="home"]');
+  oldReaderDashboard.dataset.adminView = 'legacy-reader-dashboard';
+  oldReaderDashboard.hidden = true;
+
+  const stats = document.querySelector('.admin-dashboard .stats');
+  const changeCount = document.querySelector('#custom-book-count');
+  changeCount.id = 'admin-recent-change-count';
+  changeCount.closest('article').querySelector('span').textContent = 'Recent catalog changes';
+  changeCount.closest('article').querySelector('small').textContent = 'In the past seven days';
+  const pendingCard = document.createElement('article');
+  pendingCard.innerHTML = '<span>Pending suggestions</span><b id="admin-pending-count">0</b><small>Awaiting a decision</small>';
+  stats.insertBefore(pendingCard, stats.children[1]);
+
+  const privacyNote = document.createElement('p');
+  privacyNote.className = 'admin-local-note';
+  privacyNote.textContent = 'Private local demo data — this dashboard reflects activity stored in this browser and is not a secure multi-user admin service.';
+  stats.after(privacyNote);
+  const changesPanel = document.createElement('section');
+  changesPanel.className = 'admin-recent-changes';
+  changesPanel.dataset.adminView = 'home';
+  changesPanel.setAttribute('aria-labelledby', 'admin-recent-changes-title');
+  changesPanel.innerHTML = '<div><p class="eyebrow">RECENT CATALOG CARE</p><h2 id="admin-recent-changes-title">Recent changes</h2></div><div id="admin-catalog-changes" aria-live="polite"></div><p class="muted-empty" id="admin-catalog-changes-empty">Catalog updates will gather here as you make them.</p>';
+  document.querySelector('.admin-insights').after(changesPanel);
+
+  const library = document.querySelector('#library');
+  const tabs = document.createElement('nav');
+  tabs.className = 'admin-section-tabs';
+  tabs.setAttribute('aria-label', 'Manage Books sections');
+  [['catalog', 'Books'], ['curation', 'Featured & daily'], ['taxonomy', 'Genres & moods'], ['suggestions', 'Reader suggestions']].forEach(([panel, label]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.adminPanelButton = panel;
+    button.setAttribute('aria-pressed', String(panel === 'catalog'));
+    button.textContent = label;
+    tabs.append(button);
+  });
+  const intro = library.querySelector('.catalog-intro');
+  intro.after(tabs);
+  library.querySelector('.admin-curation').dataset.adminPanel = 'curation';
+  library.querySelector('.admin-taxonomy').dataset.adminPanel = 'taxonomy';
+  library.querySelector('.admin-title-requests').dataset.adminPanel = 'suggestions';
+  library.querySelector('#book-form').dataset.adminPanel = 'editor';
+  library.querySelector('.admin-catalog-controls').dataset.adminPanel = 'catalog';
+  library.querySelector('#library-list').dataset.adminPanel = 'catalog';
+  ['#no-results', '.reset-explainer', '#reset-demo-data'].forEach((selector) => { library.querySelector(selector).dataset.adminPanel = 'catalog'; });
+  const add = document.createElement('button');
+  add.type = 'button'; add.className = 'primary-action admin-add-book'; add.id = 'admin-add-book'; add.textContent = 'Add book';
+  library.querySelector('.admin-catalog-controls').append(add);
+  tabs.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-admin-panel-button]');
+    if (button) setAdminPanel(button.dataset.adminPanelButton);
+  });
+  add.addEventListener('click', () => {
+    resetBookForm();
+    document.querySelector('#book-cancel').textContent = 'Cancel';
+    document.querySelector('#book-cancel').hidden = false;
+    setAdminPanel('editor');
+    document.querySelector('#book-title').focus();
+  });
+  setAdminPanel('catalog');
+}
+
+prepareAdminWorkspace();
+document.querySelector('#session-page-form').append(document.querySelector('#session-form'));
+document.querySelector('#session-page-history').append(document.querySelector('#reader-progress .activity-history'));
 renderEverything();
 renderBookShowcases();
 resetJournalForm();
@@ -2359,53 +2733,82 @@ document.querySelector('#night-mode').checked = preferences.nightMode;
 document.querySelector('#gentle-reminders').checked = preferences.reminders;
 document.documentElement.classList.toggle('night-mode', preferences.nightMode);
 document.querySelector('#reader-search').addEventListener('input', () => { currentPage = 1; updateFeaturedBooks(); });
-document.querySelector('#reader-mood').addEventListener('change', (event) => { activeMood = event.target.value; currentPage = 1; updateFeaturedBooks(); });
-document.querySelector('#reader-sort').addEventListener('change', () => { currentPage = 1; renderFeaturedBooks(); });
-document.querySelector('#category-list').addEventListener('click', (event) => {
-  const button = event.target.closest('[data-category-filter]');
+document.querySelector('#reader-category-select').addEventListener('change', (event) => { activeCategory = event.target.value; currentPage = 1; updateFeaturedBooks(); });
+document.querySelector('#reader-mood-list').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-mood-filter]');
   if (!button) return;
-  activeCategory = button.dataset.categoryFilter;
+  const mood = button.dataset.moodFilter;
+  if (activeMoods.has(mood)) activeMoods.delete(mood);
+  else if (activeMoods.size < 5) activeMoods.add(mood);
+  else { showToast('You can select up to five moods.', 'error'); return; }
   currentPage = 1;
-  renderCategoryFilters();
+  renderMoodOptions();
   updateFeaturedBooks();
 });
+document.querySelector('#mood-match-toggle').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-mood-match]');
+  if (!button || button.dataset.moodMatch === moodMatchMode) return;
+  moodMatchMode = button.dataset.moodMatch;
+  currentPage = 1;
+  renderMoodOptions();
+  updateFeaturedBooks();
+});
+document.querySelector('#selected-moods').addEventListener('click', (event) => {
+  const remove = event.target.closest('[data-remove-mood]');
+  if (!remove) return;
+  activeMoods.delete(remove.dataset.removeMood);
+  currentPage = 1;
+  renderMoodOptions();
+  updateFeaturedBooks();
+});
+document.querySelector('#clear-moods').addEventListener('click', () => {
+  activeMoods.clear();
+  moodMatchMode = 'any';
+  currentPage = 1;
+  renderMoodOptions();
+  updateFeaturedBooks();
+});
+document.querySelector('#reader-sort').addEventListener('change', () => { currentPage = 1; renderFeaturedBooks(); });
 document.querySelector('#favorites-only').addEventListener('click', () => {
   if (activeRole !== 'reader') return;
   favoritesOnly = !favoritesOnly;
   currentPage = 1;
   updateFeaturedBooks();
 });
-document.querySelector('#clear-discovery').addEventListener('click', () => {
+function openFavoritesView() {
+  if (activeRole !== 'reader') return;
   document.querySelector('#reader-search').value = '';
-  document.querySelector('#reader-mood').value = 'all';
   document.querySelector('#reader-sort').value = 'featured';
   activeCategory = 'all';
-  activeMood = 'all';
+  activeMoods.clear();
+  moodMatchMode = 'any';
+  favoritesOnly = true;
+  currentPage = 1;
+  renderCategoryFilters();
+  renderMoodOptions();
+  navigateTo('explore');
+}
+document.querySelector('#header-favorites').addEventListener('click', openFavoritesView);
+document.querySelector('#profile-favorites').addEventListener('click', openFavoritesView);
+document.querySelector('#header-log-session').addEventListener('click', () => {
+  if (activeRole === 'reader') navigateTo('sessions');
+});
+function clearExploreFilters() {
+  document.querySelector('#reader-search').value = '';
+  document.querySelector('#reader-sort').value = 'featured';
+  activeCategory = 'all';
+  activeMoods.clear();
+  moodMatchMode = 'any';
   favoritesOnly = false;
   currentPage = 1;
   renderCategoryFilters();
+  renderMoodOptions();
   renderFeaturedBooks();
-});
+}
+document.querySelector('#clear-discovery').addEventListener('click', clearExploreFilters);
+document.querySelector('#clear-empty-filters').addEventListener('click', clearExploreFilters);
 document.querySelector('#page-previous').addEventListener('click', () => { currentPage -= 1; updateFeaturedBooks(); });
 document.querySelector('#page-next').addEventListener('click', () => { currentPage += 1; updateFeaturedBooks(); });
-document.querySelector('#surprise-me').addEventListener('click', () => {
-  const choices = [...document.querySelectorAll('.featured-card')].filter((card) => !card.hidden && books.find((book) => book.id === card.dataset.bookId)?.availability === 'available');
-  if (!choices.length) {
-    openDialog('The shelves are quiet', 'Clear a filter or try another search to find a story for tonight.');
-    return;
-  }
-  const card = choices[Math.floor(Math.random() * choices.length)];
-  const book = books.find((item) => item.id === card.dataset.bookId);
-  if (book) showBookDetails(book);
-});
-
-document.querySelector('#surprise-to-read').addEventListener('click', () => {
-  if (activeRole !== 'reader') { navigateTo('login'); return; }
-  const toRead = books.filter((book) => shelf[book.id] === 'want' && book.availability === 'available');
-  if (!toRead.length) { openDialog('Your To-Read shelf is empty', 'Save a story to your Want to read shelf, and it will be here when you want a gentle nudge.'); return; }
-  showBookDetails(toRead[Math.floor(Math.random() * toRead.length)]);
-});
-
 document.querySelector('#title-request-form').addEventListener('submit', (event) => {
   event.preventDefault();
   if (activeRole !== 'reader') return;
@@ -2550,16 +2953,31 @@ document.querySelector('#collection-form').addEventListener('submit', (event) =>
 
 document.querySelector('#collections-list').addEventListener('change', (event) => {
   const theme = event.target.closest('[data-collection-theme]');
-  const publicToggle = event.target.closest('[data-collection-public]');
-  const collection = collections.find((item) => item.id === (theme?.dataset.collectionTheme || publicToggle?.dataset.collectionPublic));
+  const collection = collections.find((item) => item.id === theme?.dataset.collectionTheme);
   if (!collection) return;
   if (theme) collection.color = theme.value;
-  if (publicToggle) collection.isPublic = publicToggle.checked;
   persistPersonalData(); renderCollections();
-  showToast(publicToggle ? (collection.isPublic ? 'This collection is marked shareable.' : 'This collection is private again.') : 'Collection cover tone updated.');
+  showToast('Collection cover tone updated.');
 });
 
 document.querySelector('#collections-list').addEventListener('click', (event) => {
+  const viewButton = event.target.closest('[data-view-collection]');
+  if (viewButton) {
+    activeCollectionFilter = viewButton.dataset.viewCollection;
+    renderShelf();
+    document.querySelector('#saved-grid').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    return;
+  }
+  const publicButton = event.target.closest('[data-toggle-collection-public]');
+  if (publicButton) {
+    const collection = collections.find((item) => item.id === publicButton.dataset.toggleCollectionPublic);
+    if (!collection) return;
+    collection.isPublic = !collection.isPublic;
+    persistPersonalData();
+    renderCollections();
+    showToast(collection.isPublic ? 'This collection can now be included in your shared shelf.' : 'This collection is private again.');
+    return;
+  }
   const moveButton = event.target.closest('[data-move-collection-book]');
   if (moveButton) {
     const card = moveButton.closest('[data-collection-id]');
@@ -2608,6 +3026,11 @@ document.querySelector('#collections-list').addEventListener('click', (event) =>
       showToast(`${collection.name} collection deleted.`);
     }
   });
+});
+
+document.querySelector('#clear-collection-view').addEventListener('click', () => {
+  activeCollectionFilter = 'all';
+  renderShelf();
 });
 
 document.querySelector('#reader-progress-grid').addEventListener('input', (event) => {
@@ -2676,103 +3099,21 @@ document.querySelector('.reader-picks').addEventListener('click', (event) => {
 });
 
 document.querySelector('#dialog-book-actions').addEventListener('click', (event) => {
-  if (activeRole !== 'reader') return;
-  const noteButton = event.target.closest('[data-save-shelf-note]');
-  if (noteButton) {
-    const id = noteButton.dataset.saveShelfNote;
-    const value = document.querySelector(`[data-dialog-shelf-note="${id}"]`)?.value.trim().slice(0, 240) || '';
-    if (value) notes[id] = value; else delete notes[id];
-    if (!persistPersonalData()) return;
-    renderEverything(); const book = books.find((item) => item.id === id); if (book) showBookDetails(book);
-    showToast(value ? 'Private shelf note saved.' : 'Private shelf note cleared.'); return;
-  }
-  const reviewButton = event.target.closest('[data-save-review]');
-  if (reviewButton) {
-    const id = reviewButton.dataset.saveReview;
-    const editor = reviewButton.closest('.dialog-review-editor');
-    const rating = Number(editor.querySelector('[data-review-rating]').value);
-    const text = editor.querySelector('[data-review-text]').value.trim().slice(0, 1000);
-    const previous = reviews[id];
-    if (rating || text) reviews[id] = { rating, text, updatedAt: dateKey() };
-    else delete reviews[id];
-    if (!persistPersonalData()) {
-      if (previous) reviews[id] = previous;
-      else delete reviews[id];
-      return;
-    }
-    renderEverything();
-    const book = books.find((item) => item.id === id);
-    if (book) showBookDetails(book);
-    showToast(rating || text ? 'Your private review was saved.' : 'Your private review was cleared.');
-    return;
-  }
   const save = event.target.closest('[data-dialog-save]');
-  const favorite = event.target.closest('[data-dialog-favorite]');
+  if (save && activeRole === 'guest') { dialog.close(); navigateTo('login'); return; }
+  if (activeRole !== 'reader') return;
   if (save) {
     const book = books.find((item) => item.id === save.dataset.dialogSave);
     if (!book) return;
-    if (Object.hasOwn(shelf, book.id)) {
-      openDialog(`Remove ${book.title} from your shelf?`, 'This also clears its progress, favorite, collection, and shelf note in this browser.', {
-        confirmLabel: 'Remove book',
-        action: () => { toggleShelfBook(book.id); }
-      });
-    } else {
+    if (!Object.hasOwn(shelf, book.id)) {
       toggleShelfBook(book.id);
       showBookDetails(book);
-    }
-    return;
-  }
-  if (favorite) {
-    const id = favorite.dataset.dialogFavorite;
-    if (Object.hasOwn(favorites, id)) delete favorites[id];
-    else favorites[id] = true;
-    persistFavorites();
-    renderEverything();
-    const book = books.find((item) => item.id === id);
-    if (book) showBookDetails(book);
-    showToast(Object.hasOwn(favorites, id) ? 'Added to your favorites.' : 'Removed from your favorites.');
-  }
-});
-
-document.querySelector('#dialog-book-actions').addEventListener('change', (event) => {
-  if (activeRole !== 'reader') return;
-  const progressInput = event.target.closest('[data-dialog-progress]');
-  const pageInput = event.target.closest('[data-dialog-page]');
-  if (progressInput || pageInput) {
-    const id = progressInput?.dataset.dialogProgress || pageInput?.dataset.dialogPage;
-    const book = books.find((item) => item.id === id);
-    if (!book) return;
-    if (progressInput) {
-      const value = Math.max(0, Math.min(100, Number(progressInput.value) || 0));
-      if (value >= 100) setBookStatus(id, 'complete');
-      else {
-        progress[id] = value;
-        if (shelf[id] === 'complete' || (shelf[id] === 'want' && value > 0)) setBookStatus(id, 'reading');
-        else { persistPersonalData(); renderEverything(); }
-      }
     } else {
-      const raw = pageInput.value;
-      const value = raw ? Number(raw) : 0;
-      if (raw && (!Number.isInteger(value) || value < 1 || value > Number(book.pages || 10000))) { showToast('Choose a valid last page.', 'error'); return; }
-      if (value) lastPages[id] = value; else delete lastPages[id];
-      if (book.pages && value) progress[id] = Math.min(100, Math.round(value / Number(book.pages) * 100));
-      if (progress[id] >= 100) setBookStatus(id, 'complete');
-      else {
-        if (shelf[id] === 'complete' || (shelf[id] === 'want' && value > 0)) setBookStatus(id, 'reading');
-        else { persistPersonalData(); renderEverything(); }
-      }
+      dialog.close();
+      navigateTo('library');
+      showToast(`${book.title} is already on your shelf.`);
     }
-    const updated = books.find((item) => item.id === id); if (updated) showBookDetails(updated);
-    showToast('Reading progress updated.'); return;
   }
-  const select = event.target.closest('[data-dialog-status]');
-  if (!select) return;
-  const id = select.dataset.dialogStatus;
-  const statusNote = document.querySelector(`[data-dialog-status-note="${id}"]`);
-  setBookStatus(id, select.value, statusNote?.value || '');
-  const book = books.find((item) => item.id === id);
-  if (book) showBookDetails(book);
-  showToast('Reading status updated.');
 });
 
 document.querySelector('#goal-form').addEventListener('submit', (event) => {
@@ -2811,7 +3152,7 @@ document.querySelector('#session-form').addEventListener('submit', (event) => {
   const minutes = Number(document.querySelector('#session-minutes').value);
   const pagesInput = document.querySelector('#session-pages').value;
   const pages = pagesInput ? Number(pagesInput) : 0;
-  if (!catalogIds.has(bookId) || !isDateKey(date) || date > dateKey() || !Number.isInteger(minutes) || minutes < 1 || minutes > 1440 || (pagesInput && (!Number.isInteger(pages) || pages < 1 || pages > 10000))) {
+  if (!catalogIds.has(bookId) || !Object.hasOwn(shelf, bookId) || !isDateKey(date) || date > dateKey() || !Number.isInteger(minutes) || minutes < 1 || minutes > 1440 || (pagesInput && (!Number.isInteger(pages) || pages < 1 || pages > 10000))) {
     showToast('Check the book, date, minutes, and pages before saving.', 'error');
     return;
   }
@@ -3109,7 +3450,7 @@ async function followSharedShelf(file) {
   const data = JSON.parse(await file.text());
   if (data?.app !== 'Read With Me Public Shelves' || data.schemaVersion !== 1 || !Array.isArray(data.collections)) throw new Error('This is not a Reading Room public shelf file.');
   const collections = data.collections.filter((item) => item && typeof item.name === 'string' && Array.isArray(item.books)).map((item) => ({
-    name: item.name.slice(0, 48), color: ['sage', 'rose', 'blue', 'sand'].includes(item.color) ? item.color : 'sage', books: item.books.filter((book) => book && typeof book.title === 'string').slice(0, 100).map((book) => ({ title: book.title.slice(0, 120), author: String(book.author || '').slice(0, 100) }))
+    name: item.name.slice(0, 48), color: ['sage', 'rose', 'blue', 'sand', 'lavender', 'clay', 'sea', 'olive', 'plum'].includes(item.color) ? item.color : 'sage', books: item.books.filter((book) => book && typeof book.title === 'string').slice(0, 100).map((book) => ({ title: book.title.slice(0, 120), author: String(book.author || '').slice(0, 100) }))
   }));
   if (!collections.length) throw new Error('The shared shelf has no collections.');
   followedShelves = [{ id: makeId('follow'), name: String(data.name || 'A reader').slice(0, 60), collections, books: collections.flatMap((item) => item.books) }, ...followedShelves].slice(0, 50);
@@ -3195,7 +3536,7 @@ function normalizeBackup(backup) {
       clean.skippedReferences += 1;
       return false;
     });
-    clean.collections.push({ id: item.id, name, color: ['sage', 'rose', 'blue', 'sand'].includes(item.color) ? item.color : 'sage', isPublic: Boolean(item.isPublic), books: [...new Set(validBooks)] });
+    clean.collections.push({ id: item.id, name, color: ['sage', 'rose', 'blue', 'sand', 'lavender', 'clay', 'sea', 'olive', 'plum'].includes(item.color) ? item.color : 'sage', isPublic: Boolean(item.isPublic), books: [...new Set(validBooks)] });
   });
   const goal = Number(data.goal);
   if (!Number.isInteger(goal) || goal < 1 || goal > 365) throw new Error('The yearly reading goal must be from 1 to 365.');
@@ -3322,6 +3663,7 @@ document.querySelector('#reset-reader-data').addEventListener('click', () => {
       quotes = [];
       statusNotes = {};
       followedShelves = [];
+      activeCollectionFilter = 'all';
       preferences = { nightMode: false, reminders: false };
       recentlyViewed = [];
       completedAt = {};
@@ -3347,10 +3689,12 @@ function setNavigation(mode) {
   headerLogin.hidden = mode !== 'login' || activePage === 'login';
   headerAccount.hidden = mode === 'login';
   document.querySelector('#account-settings-link').hidden = mode !== 'reader';
+  document.querySelector('#header-favorites').hidden = mode !== 'reader';
+  document.querySelector('#header-log-session').hidden = mode !== 'reader';
   headerAccountName.textContent = activeAccountName || (mode === 'admin' ? 'Admin' : 'Reader');
   headerAccountAvatar.textContent = (activeAccountName || (mode === 'admin' ? 'Admin' : 'Reader')).charAt(0).toLocaleUpperCase();
   if (mode === 'reader') {
-    siteNav.innerHTML = '<a href="#page-home" data-page-link="home">Home</a><a href="#page-explore" data-page-link="explore">Explore</a><a href="#page-library" data-page-link="library">My Library</a><a href="#page-journal" data-page-link="journal">Journal</a><a href="#page-quotes" data-page-link="quotes">Quotes</a><a href="#page-timeline" data-page-link="timeline">Timeline</a>';
+    siteNav.innerHTML = '<a href="#page-home" data-page-link="home">Home</a><a href="#page-explore" data-page-link="explore">Explore</a><a href="#page-library" data-page-link="library">My Library</a><a href="#page-journal" data-page-link="journal">Journal & quotes</a><a href="#page-timeline" data-page-link="timeline">Timeline</a>';
     headerNote.href = '#page-explore';
   } else if (mode === 'admin') {
     siteNav.innerHTML = '<a href="#page-home" data-page-link="home">Admin Home</a><a href="#page-manage" data-page-link="manage">Manage Books</a>';
@@ -3361,7 +3705,7 @@ function setNavigation(mode) {
   }
 }
 
-const readerPageNames = new Set(['home', 'explore', 'library', 'journal', 'quotes', 'timeline', 'settings']);
+const readerPageNames = new Set(['home', 'explore', 'library', 'journal', 'quotes', 'timeline', 'sessions', 'settings']);
 const validPageNames = new Set([...readerPageNames, 'about', 'contact', 'manage', 'login', 'register']);
 
 function setLibraryTab(tab) {
@@ -3396,6 +3740,7 @@ function setReaderView(page) {
   document.querySelector('#reader-progress').hidden = page !== 'library' || activeLibraryTab !== 'progress';
   const favoritesFilter = document.querySelector('#favorites-only');
   favoritesFilter.hidden = activeRole !== 'reader';
+  document.querySelector('#header-log-session').hidden = activeRole !== 'reader';
   if (activeRole !== 'reader') {
     favoritesOnly = false;
     favoritesFilter.setAttribute('aria-pressed', 'false');
@@ -3407,7 +3752,7 @@ function setReaderView(page) {
 
 function renderPage(page, scroll = false) {
   if (!validPageNames.has(page)) page = 'home';
-  if (['library', 'journal', 'quotes', 'timeline', 'settings'].includes(page) && activeRole !== 'reader') page = 'home';
+  if (['library', 'journal', 'quotes', 'timeline', 'sessions', 'settings'].includes(page) && activeRole !== 'reader') page = 'home';
   if (page === 'manage' && activeRole !== 'admin') page = 'home';
   if (['login', 'register'].includes(page) && activeRole !== 'guest') page = 'home';
   activePage = page;
@@ -3427,6 +3772,12 @@ function renderPage(page, scroll = false) {
     if (page === 'library') setLibraryTab(activeLibraryTab);
   }
   if (adminVisible) document.querySelectorAll('[data-admin-view]').forEach((section) => { section.hidden = section.dataset.adminView !== (page === 'manage' ? 'manage' : 'home'); });
+  const adminContext = document.querySelector('#admin-page-context');
+  if (adminContext && activeRole === 'admin') {
+    const editorLabel = document.querySelector('#book-edit-id')?.value ? 'Edit book' : document.querySelector('#book-suggestion-id')?.value ? 'Convert suggestion' : 'Add book';
+    const labels = { catalog: 'Catalog', curation: 'Featured & daily', taxonomy: 'Genres & moods', suggestions: 'Reader suggestions', editor: editorLabel };
+    adminContext.textContent = page === 'manage' ? `Manage Books / ${labels[activeAdminPanel] || 'Catalog'}` : 'Admin Home';
+  }
   setNavigation(activeRole === 'reader' ? 'reader' : activeRole === 'admin' ? 'admin' : 'login');
   headerAccount.open = false;
   siteNav.querySelectorAll('[data-page-link]').forEach((link) => {
@@ -3440,7 +3791,7 @@ function renderPage(page, scroll = false) {
 
 function navigateTo(page, { replace = false, updateHistory = true } = {}) {
   if (!validPageNames.has(page)) page = 'home';
-  if (['library', 'journal', 'quotes', 'timeline', 'settings'].includes(page) && activeRole !== 'reader') page = 'home';
+  if (['library', 'journal', 'quotes', 'timeline', 'sessions', 'settings'].includes(page) && activeRole !== 'reader') page = 'home';
   if (page === 'manage' && activeRole !== 'admin') page = 'home';
   if (['login', 'register'].includes(page) && activeRole !== 'guest') page = 'home';
   if (updateHistory && window.location.hash !== `#page-${page}`) {
@@ -3584,10 +3935,12 @@ function resetBookForm() {
   document.querySelector('#book-edit-id').value = '';
   document.querySelector('#book-suggestion-id').value = '';
   document.querySelector('#book-availability').value = 'available';
-  document.querySelector('#book-featured').checked = true;
+  document.querySelector('#book-featured').checked = false;
   document.querySelector('#book-form-title').textContent = 'Add a book';
   document.querySelector('#book-submit').textContent = 'Add book to catalog';
   document.querySelector('#book-cancel').hidden = true;
+  document.querySelector('#book-cancel').textContent = 'Cancel';
+  setBookFormMessage('');
   updateBookPreview();
 }
 
@@ -3603,10 +3956,11 @@ document.querySelector('#book-form').addEventListener('submit', (event) => {
   const suggestionId = document.querySelector('#book-suggestion-id').value;
   const title = document.querySelector('#book-title').value.trim();
   const author = document.querySelector('#book-author').value.trim();
-  const category = document.querySelector('#book-category').value.trim();
-  const mood = document.querySelector('#book-mood').value.trim() || 'A little wonder';
-  if (!title || !author || !slugify(category)) {
-    setBookFormMessage('Enter a title, author, and category with at least one letter or number.', true);
+  const category = document.querySelector('#book-category').value;
+  const moods = selectedBookMoods();
+  const mood = moods[0] || 'Quiet & Reflective';
+  if (!title || !author || !catalogTaxonomy.genres.includes(category) || moods.length < 1 || moods.length > 3) {
+    setBookFormMessage('Choose a title, author, one genre, and one to three reading moods.', true);
     return;
   }
   const duplicate = books.find((book) => book.id !== currentId && book.title.toLocaleLowerCase() === title.toLocaleLowerCase() && book.author.toLocaleLowerCase() === author.toLocaleLowerCase());
@@ -3622,6 +3976,7 @@ document.querySelector('#book-form').addEventListener('submit', (event) => {
     category,
     categories: original ? [...new Set([...original.categories.filter((item) => item !== slugify(original.category)), slugify(category)])] : [slugify(category)],
     mood,
+    moods,
     description: document.querySelector('#book-description').value.trim(),
     year: document.querySelector('#book-year').value,
     pages: document.querySelector('#book-pages').value,
@@ -3634,6 +3989,7 @@ document.querySelector('#book-form').addEventListener('submit', (event) => {
   const normalized = normalizeBook(book);
   if (currentId) books = books.map((item) => item.id === currentId ? normalized : item);
   else books = [normalized, ...books];
+  recordCatalogChange(currentId ? 'edited' : 'added', normalized.title);
   if (catalogControls.bookOfDay === normalized.id && normalized.availability !== 'available') catalogControls.bookOfDay = '';
   syncCatalogTaxonomy();
   if (!currentId && suggestionId) {
@@ -3645,16 +4001,25 @@ document.querySelector('#book-form').addEventListener('submit', (event) => {
   if (suggestionId) persistPersonalData();
   renderEverything();
   resetBookForm();
-  setBookFormMessage(currentId ? 'Book details updated.' : 'Book added to the catalog.');
+  setAdminPanel('catalog');
+  showToast(currentId ? `${normalized.title} was updated in the catalog.` : `${normalized.title} was added to the catalog.`);
   document.querySelector('#catalog-count').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 });
 
 document.querySelector('#book-form').addEventListener('input', updateBookPreview);
+document.querySelector('#book-mood-options').addEventListener('change', (event) => {
+  if (event.target.matches('[data-book-mood]') && selectedBookMoods().length > 3) {
+    event.target.checked = false;
+    showToast('Choose no more than three moods for a book.', 'error');
+  }
+  updateBookPreview();
+});
 document.querySelector('#admin-sort').addEventListener('change', renderAdminCatalog);
 
 document.querySelector('#book-cancel').addEventListener('click', () => {
   resetBookForm();
-  setBookFormMessage('Edit cancelled.');
+  setAdminPanel('catalog');
+  showToast('Book changes were not saved.');
 });
 
 document.querySelector('#library-list').addEventListener('click', (event) => {
@@ -3666,7 +4031,7 @@ document.querySelector('#library-list').addEventListener('click', (event) => {
     document.querySelector('#book-title').value = book.title;
     document.querySelector('#book-author').value = book.author;
     document.querySelector('#book-category').value = book.category;
-    document.querySelector('#book-mood').value = book.mood;
+    document.querySelectorAll('#book-mood-options [data-book-mood]').forEach((input) => { input.checked = book.moods.includes(input.value); });
     document.querySelector('#book-year').value = book.year;
     document.querySelector('#book-pages').value = book.pages;
     document.querySelector('#book-isbn').value = book.isbn;
@@ -3676,7 +4041,9 @@ document.querySelector('#library-list').addEventListener('click', (event) => {
     document.querySelector('#book-form-title').textContent = `Edit ${book.title}`;
     document.querySelector('#book-submit').textContent = 'Save changes';
     document.querySelector('#book-cancel').hidden = false;
+    document.querySelector('#book-cancel').textContent = 'Cancel edit';
     setBookFormMessage('');
+    setAdminPanel('editor');
     document.querySelector('#book-form-title').scrollIntoView({ block: 'center', behavior: 'smooth' });
     document.querySelector('#book-title').focus();
     return;
@@ -3689,6 +4056,7 @@ document.querySelector('#library-list').addEventListener('click', (event) => {
     confirmLabel: 'Remove book',
     action: () => {
       books = books.filter((item) => item.id !== book.id);
+      recordCatalogChange('removed', book.title);
       if (catalogControls.bookOfDay === book.id) catalogControls.bookOfDay = '';
       delete shelf[book.id];
       delete progress[book.id];
@@ -3711,7 +4079,7 @@ document.querySelector('#library-list').addEventListener('click', (event) => {
       persistCatalogControls();
       persistPersonalData();
       renderEverything();
-      setBookFormMessage(`${book.title} was removed from the catalog.`);
+      showToast(`${book.title} was removed from the catalog.`);
     }
   });
 });
@@ -3727,7 +4095,11 @@ document.querySelector('#admin-title-requests').addEventListener('click', (event
     document.querySelector('#book-title').value = request.title;
     document.querySelector('#book-author').value = request.author;
     document.querySelector('#book-suggestion-id').value = request.id;
+    document.querySelector('#book-form-title').textContent = 'Convert reader suggestion';
+    document.querySelector('#book-cancel').textContent = 'Cancel';
+    document.querySelector('#book-cancel').hidden = false;
     updateBookPreview();
+    setAdminPanel('editor');
     document.querySelector('#book-form-title').scrollIntoView({ block: 'center', behavior: 'smooth' });
     document.querySelector('#book-category').focus();
     setBookFormMessage('Suggestion copied into the catalog form. Add its genre, then save.');
@@ -3763,8 +4135,46 @@ document.querySelector('#my-reviews-list').addEventListener('click', (event) => 
   }
   const button = event.target.closest('[data-edit-review]');
   if (!button) return;
-  const book = books.find((item) => item.id === button.dataset.editReview);
-  if (book) showBookDetails(book);
+  const review = reviews[button.dataset.editReview];
+  if (!review) return;
+  document.querySelector('#review-book').value = button.dataset.editReview;
+  document.querySelector('#review-rating').value = String(review.rating || 0);
+  document.querySelector('#review-text').value = review.text || '';
+  document.querySelector('#review-form-title').textContent = 'Edit your private review';
+  document.querySelector('#review-form').hidden = false;
+  document.querySelector('#review-form').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+});
+
+document.querySelector('#add-review-button').addEventListener('click', () => {
+  const form = document.querySelector('#review-form');
+  form.reset();
+  document.querySelector('#review-form-title').textContent = 'Write a private review';
+  form.hidden = false;
+  document.querySelector('#review-book').focus();
+});
+
+document.querySelector('#review-cancel').addEventListener('click', () => {
+  document.querySelector('#review-form').reset();
+  document.querySelector('#review-form').hidden = true;
+});
+
+document.querySelector('#review-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const bookId = document.querySelector('#review-book').value;
+  const rating = Number(document.querySelector('#review-rating').value) || 0;
+  const text = document.querySelector('#review-text').value.trim().slice(0, 1000);
+  if (!bookId) { document.querySelector('#review-book').focus(); return; }
+  if (!rating && !text) { showToast('Add a star rating or a few words before saving.', 'error'); return; }
+  const previous = reviews[bookId];
+  reviews[bookId] = { rating, text, updatedAt: dateKey() };
+  if (!persistPersonalData()) {
+    if (previous) reviews[bookId] = previous; else delete reviews[bookId];
+    return;
+  }
+  document.querySelector('#review-form').reset();
+  document.querySelector('#review-form').hidden = true;
+  renderEverything();
+  showToast('Your private review was saved.');
 });
 
 document.querySelector('#library-list').addEventListener('change', (event) => {
@@ -3773,24 +4183,36 @@ document.querySelector('#library-list').addEventListener('change', (event) => {
   const bookId = availabilityControl?.dataset.bookAvailability || featuredControl?.dataset.bookFeatured;
   const book = books.find((item) => item.id === bookId);
   if (!book) return;
+  const previousAvailability = book.availability;
+  const previousFeatured = book.featured;
   if (availabilityControl) {
     book.availability = availabilityControl.value;
     if (book.availability !== 'available' && catalogControls.bookOfDay === book.id) catalogControls.bookOfDay = '';
     persistCatalogControls();
+    if (previousAvailability !== book.availability) recordCatalogChange('availability', book.title);
   }
-  if (featuredControl) book.featured = featuredControl.checked;
+  if (featuredControl) {
+    book.featured = featuredControl.checked;
+    if (previousFeatured !== book.featured) recordCatalogChange('featured', book.title);
+  }
   persistBooks(); renderEverything();
   showToast(`${book.title} catalog settings were updated.`);
 });
 
 document.querySelector('#search').addEventListener('input', renderAdminCatalog);
+document.querySelector('#clear-admin-search').addEventListener('click', () => {
+  document.querySelector('#search').value = '';
+  renderAdminCatalog();
+  document.querySelector('#search').focus();
+});
 document.querySelector('#reset-demo-data').addEventListener('click', () => {
   openDialog('Reset the demo catalog?', 'This restores all 35 curated books and the sample reader shelf. It also clears custom books, favorites, notes, private reviews, title suggestions, collections, reading goals, sessions, journal entries, and reading history in this browser.', {
     confirmLabel: 'Reset demo data',
     action: () => {
+      catalogTaxonomy = { genres: [...STANDARD_GENRES], moods: [...STANDARD_MOODS] };
+      generalMoods = catalogTaxonomy.moods;
       books = seedBooks.map(normalizeBook).filter(Boolean);
       catalogControls = { bookOfDay: '' };
-      catalogTaxonomy = { genres: uniqueLabels(books.map((book) => book.category)), moods: uniqueLabels(books.map((book) => book.mood)) };
       shelf = { ...seedShelf };
       progress = { ...seedProgress };
       lastPages = {};
@@ -3810,18 +4232,21 @@ document.querySelector('#reset-demo-data').addEventListener('click', () => {
       reviews = {};
       titleRequests = [];
       readerAnalytics = { saved: {}, finished: {}, activity: [] };
+      catalogChanges = [];
       persistBooks();
       persistCatalogControls();
       persistCatalogTaxonomy();
+      writeStorage(STORAGE.catalogChanges, catalogChanges);
       persistPersonalData();
       writeStorage(STORAGE.analytics, readerAnalytics);
       document.querySelector('#search').value = '';
       document.querySelector('#reader-search').value = '';
       activeCategory = 'all';
-      activeMood = 'all';
+      activeMoods.clear();
+      moodMatchMode = 'any';
       favoritesOnly = false;
+      activeCollectionFilter = 'all';
       document.querySelector('#reader-sort').value = 'featured';
-      document.querySelector('#reader-mood').value = 'all';
       document.querySelector('#favorites-only').setAttribute('aria-pressed', 'false');
       document.querySelector('#shelf-search').value = '';
       resetBookForm();
@@ -3832,7 +4257,8 @@ document.querySelector('#reset-demo-data').addEventListener('click', () => {
       document.querySelector('#gentle-reminders').checked = false;
       document.documentElement.classList.remove('night-mode');
       renderEverything();
-      setBookFormMessage('The demo catalog and shelf are restored.');
+      setAdminPanel('catalog');
+      showToast('The demo catalog and shelf are restored.');
     }
   });
 });
