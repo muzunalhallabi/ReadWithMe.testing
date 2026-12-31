@@ -61,20 +61,11 @@ const STANDARD_GENRES = catalogData.STANDARD_GENRES || [];
 const STANDARD_MOODS = catalogData.STANDARD_MOODS || [];
 const MAIN_GENRE_OVERRIDES = catalogData.MAIN_GENRE_OVERRIDES || {};
 const MOOD_PAIRINGS = catalogData.MOOD_PAIRINGS || {};
+const retiredBookIds = catalogData.retiredBookIds || new Set();
+const bookCharacters = catalogData.bookCharacters || {};
 const loginCoverBookIds = catalogData.loginCoverBookIds || new Set();
 const catalogStoryCovers = catalogData.catalogStoryCovers || {};
 const coverStoryMatchers = catalogData.coverStoryMatchers || [];
-const retiredBookIds = catalogData.retiredBookIds || new Set();
-const bookCharacters = catalogData.bookCharacters || {};
-
-const coverSources = new Map([...document.querySelectorAll('#books .book')]
-  .map((book) => [book.classList[1], book]));
-function findStoryCover(book) {
-  if (catalogStoryCovers[book.id]) return catalogStoryCovers[book.id];
-  const text = String(book.title || '') + ' ' + String(book.description || '');
-  const match = coverStoryMatchers.find(([pattern]) => pattern.test(text));
-  return match ? catalogStoryCovers[match[1]] : { skin: 'cover-story-paper', kicker: 'A STORY ALL ITS OWN', art: null };
-}
 
 
 function readStorage(key, fallback) {
@@ -111,7 +102,7 @@ function hashesMatch(left, right) {
   return mismatch === 0;
 }
 
-const catalogExpansionKey = 'read-with-me-catalog-expansion-v3';
+const catalogExpansionKey = 'read-with-me-catalog-expansion-v4';
 let registeredAccounts = readStorage(STORAGE.accounts, []);
 if (!Array.isArray(registeredAccounts)) registeredAccounts = [];
 registeredAccounts = registeredAccounts.filter((account) => account && typeof account.name === 'string' && typeof account.email === 'string' && typeof account.salt === 'string' && typeof account.passwordHash === 'string');
@@ -149,7 +140,7 @@ function cleanTaxonomyLabels(values, defaults) {
 let catalogTaxonomy = (() => {
   const saved = readStorage(STORAGE.taxonomy, {});
   return {
-    genres: cleanTaxonomyLabels(saved?.genres, STANDARD_GENRES),
+    genres: cleanTaxonomyLabels([...(Array.isArray(saved?.genres) ? saved.genres : []), ...STANDARD_GENRES], STANDARD_GENRES),
     moods: cleanTaxonomyLabels(saved?.moods, STANDARD_MOODS)
   };
 })();
@@ -201,7 +192,7 @@ function normalizeBook(book) {
     detailMood: moods.join(' · '),
     categories,
     description: String(editorial.shortDescription || book.description || '').trim(),
-    cover: coverSources.has(book.cover) ? book.cover : null,
+    cover: book.cover || null,
     year: editorial.year || (book.year ? String(book.year) : ''),
     yearLabel: String(editorial.yearLabel || 'First published'),
     pages: editorial.pages || (book.pages ? String(book.pages) : ''),
@@ -711,10 +702,17 @@ function showBookDetails(book) {
   const info = document.querySelector('#dialog-book-info');
   const card = document.createElement('article');
   card.className = 'dialog-detail-card';
+  const heading = document.createElement('div');
+  heading.className = 'dialog-cover-row';
+  const detailCover = createBookCover(book);
+  detailCover.classList.add('dialog-cover');
+  const headingCopy = document.createElement('div');
   const author = document.createElement('p');
   author.className = 'dialog-author';
   author.textContent = `by ${book.author}`;
-  card.append(author);
+  headingCopy.append(author);
+  heading.append(detailCover, headingCopy);
+  card.append(heading);
 
   const facts = [book.detailCategory || book.category, book.year && `${book.yearLabel || 'First published'} ${book.year}`, book.pages && `${book.pages} pages`, book.detailMood || book.mood, book.isbn && `ISBN ${book.isbn}`].filter(Boolean);
   if (facts.length) {
@@ -726,7 +724,7 @@ function showBookDetails(book) {
       item.textContent = fact;
       factList.append(item);
     });
-    card.append(factList);
+    headingCopy.append(factList);
   }
 
   const storyHeading = document.createElement('h3');
@@ -811,6 +809,15 @@ function renderCategoryFilters() {
   select.value = activeCategory;
 }
 
+const coverSources = new Map([...document.querySelectorAll('#books .book')]
+  .map((book) => [book.classList[1], book]));
+function findStoryCover(book) {
+  if (catalogStoryCovers[book.id]) return catalogStoryCovers[book.id];
+  const text = String(book.title || '') + ' ' + String(book.description || '');
+  const match = coverStoryMatchers.find(([pattern]) => pattern.test(text));
+  return match ? catalogStoryCovers[match[1]] : { skin: 'cover-story-paper', kicker: 'A STORY ALL ITS OWN', art: null };
+}
+
 const catalogCoverPanels = {
   frame: '<rect x="7" y="7" width="86" height="86" fill="var(--story-paper)" stroke="var(--story-panel-edge)" stroke-width="2"/>',
   round: '<circle cx="50" cy="52" r="43" fill="var(--story-paper)" stroke="var(--story-panel-edge)" stroke-width="2"/>',
@@ -831,13 +838,7 @@ function createBookCover(book) {
     // Reuse the authored Login jacket as the canonical cover for matching catalog books.
     cover.classList.add(source.classList[1]);
     [...source.children].forEach((child) => cover.append(child.cloneNode(true)));
-    const sourceTitle = cover.querySelector('strong');
-    const sourceAuthor = cover.querySelector('small');
     const sourceArtwork = cover.querySelector('.art');
-    if (!loginCoverBookIds.has(book.id)) {
-      if (sourceTitle) sourceTitle.textContent = book.title;
-      if (sourceAuthor) sourceAuthor.textContent = book.author;
-    }
     if (sourceArtwork) sourceArtwork.setAttribute('preserveAspectRatio', 'xMidYMid meet');
     cover.dataset.coverTheme = source.dataset.theme || book.cover;
     return cover;
@@ -852,6 +853,7 @@ function createBookCover(book) {
   const artwork = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   artwork.classList.add('art');
   artwork.setAttribute('viewBox', '0 0 100 100');
+  artwork.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   artwork.setAttribute('aria-hidden', 'true');
   if (theme.art) {
     const panel = typeof theme.panel === 'string' ? (catalogCoverPanels[theme.panel] || '') : theme.panel ? catalogCoverPanels.frame : '';
@@ -2254,9 +2256,13 @@ function renderAdminCatalog() {
     row.dataset.bookId = book.id;
     row.dataset.testid = 'catalog-item';
     const titleCell = document.createElement('div'); titleCell.className = 'admin-book-cell admin-book-title-cell'; titleCell.dataset.label = 'Title';
+    const adminCover = createBookCover(book);
+    adminCover.classList.add('admin-cover');
+    const titleCopy = document.createElement('div');
     const title = document.createElement('b'); title.textContent = book.title;
     const note = document.createElement('small'); note.textContent = book.year ? `First published ${book.year}` : (book.description || 'No story note');
-    titleCell.append(title, note);
+    titleCopy.append(title, note);
+    titleCell.append(adminCover, titleCopy);
     const authorCell = document.createElement('span'); authorCell.className = 'admin-book-cell'; authorCell.dataset.label = 'Author'; authorCell.textContent = book.author;
     const genreCell = document.createElement('span'); genreCell.className = 'admin-book-cell'; genreCell.dataset.label = 'Genre'; genreCell.textContent = book.category;
     const moodCell = document.createElement('span'); moodCell.className = 'admin-book-cell admin-moods-cell'; moodCell.dataset.label = 'Reading moods'; moodCell.textContent = book.moods.join(' · ');
@@ -4097,7 +4103,7 @@ document.querySelector('#clear-admin-search').addEventListener('click', () => {
   document.querySelector('#search').focus();
 });
 document.querySelector('#reset-demo-data').addEventListener('click', () => {
-  openDialog('Reset the demo catalog?', 'This restores all 51 curated books and the sample reader shelf. It also clears custom books, favorites, notes, private reviews, title suggestions, collections, reading goals, sessions, journal entries, and reading history in this browser.', {
+  openDialog('Reset the demo catalog?', 'This restores all 105 curated books and the sample reader shelf. It also clears custom books, favorites, notes, private reviews, title suggestions, collections, reading goals, sessions, journal entries, and reading history in this browser.', {
     confirmLabel: 'Reset demo data',
     action: () => {
       catalogTaxonomy = { genres: [...STANDARD_GENRES], moods: [...STANDARD_MOODS] };

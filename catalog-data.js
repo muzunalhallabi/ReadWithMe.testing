@@ -55,7 +55,64 @@ const expandedSeedBooks = [
   { id: 'charing-cross', title: '84, Charing Cross Road', author: 'Helene Hanff', category: 'Literary Fiction', categories: ['fiction', 'literary'], mood: 'Warm and bookish', year: '1970', pages: '97', isbn: '9780140143508', description: 'A New York writer and a London bookseller build a lasting friendship through letters about books.' },
   { id: 'peter-pan', title: 'Peter Pan', author: 'J. M. Barrie', category: 'Children’s Literature', categories: ['fiction', 'fantasy', 'classics'], mood: 'Whimsical and adventurous', year: '1911', pages: '192', isbn: '9780141322575', description: 'Wendy and her brothers fly to Neverland with a boy who refuses to grow up.' }
 ];
+const addedCatalogBooks = [
+  { id: 'enchanted-forest', title: 'The Mystery of the Enchanted Forest', author: 'Tariq Al-Bakri', category: 'Children’s Literature', categories: ['fiction', 'fantasy', 'adventure'], mood: 'Whimsical & Playful', description: 'A young-reader adventure built around a forest whose secrets ask for courage, curiosity, and a willingness to look past fear.' },
+  { id: 'winter-notes', title: 'Winter Notes on Summer Impressions', author: 'Fyodor Dostoevsky', category: 'Classics', categories: ['fiction', 'classics'], mood: 'Thoughtful & Introspective', year: '1863', description: 'Dostoevsky’s sharp travel notes on Europe, written after a summer journey and full of restless observation.' },
+  { id: 'infinity-palm', title: 'Infinity in the Palm of Her Hand', author: 'Gioconda Belli', category: 'Literary Fiction', categories: ['fiction', 'literary'], mood: 'Mysterious & Dreamy', year: '2008', description: 'A lyrical retelling of the first human story, following wonder, exile, and the beginning of memory.' },
+  { id: 'necklace-of-jewels', title: 'A Necklace of Jewels', author: 'Jawahir Al-Qurashi', category: 'Poetry', categories: ['poetry'], mood: 'Quiet & Reflective', year: '2018', description: 'A poetry collection of intimate, musical lines about feeling, craft, and the courage to speak.' },
+  { id: 'autumn-pomegranate', title: 'Autumn of the Pomegranate Tree', author: 'Mahmoud Maher', category: 'Historical Fiction', categories: ['fiction', 'historical'], mood: 'Bittersweet & Moving', year: '2018', description: 'A historical novel of Granada’s last years, when a city, a court, and a people face the end of an age.' },
+  { id: 'metamorphosis', title: 'The Metamorphosis', author: 'Franz Kafka', category: 'Classics', categories: ['fiction', 'classics'], mood: 'Mysterious & Dreamy', year: '1915', description: 'A startling classic about a sudden change that isolates a man from the ordinary rooms of his life.' },
+  { id: 'the-stranger', title: 'The Stranger', author: 'Albert Camus', category: 'Classics', categories: ['fiction', 'classics'], mood: 'Thoughtful & Introspective', year: '1942', description: 'A spare, unsettling novel about indifference, judgment, and a man who refuses the expected story.' },
+  { id: 'arabian-nights', title: 'One Thousand and One Nights', author: 'Anonymous', category: 'Classics', categories: ['fiction', 'classics', 'fantasy'], mood: 'Whimsical & Playful', description: 'A cycle of tales told night after night, where storytelling itself becomes a way to survive and wonder.' },
+  { id: 'one-no-one', title: 'One, No One, and One Hundred Thousand', author: 'Luigi Pirandello', category: 'Classics', categories: ['fiction', 'classics'], mood: 'Thoughtful & Introspective', year: '1926', description: 'A novel about a man who discovers that the self others see is never quite the self he thought he was.' },
+  { id: 'caligula', title: 'Caligula', author: 'Albert Camus', category: 'Classics', categories: ['fiction', 'classics'], mood: 'Bittersweet & Moving', year: '1944', description: 'A stark play in which absolute freedom turns a ruler’s grief into a cold experiment on the world.' },
+  { id: 'black-coffee', title: 'Black Coffee', author: 'Agatha Christie', category: 'Mystery', categories: ['fiction', 'mystery'], mood: 'Mysterious & Dreamy', year: '1930', description: 'Hercule Poirot is called to a country house where a scientist’s formula and a sudden death share the same evening.' },
+  { id: 'labours-hercules', title: 'The Labours of Hercules', author: 'Agatha Christie', category: 'Mystery', categories: ['fiction', 'mystery', 'short-stories'], mood: 'Mysterious & Dreamy', year: '1947', description: 'Poirot takes on twelve final cases, each echoing one of the legendary labours of his namesake.' },
+  { id: 'they-came-baghdad', title: 'They Came to Baghdad', author: 'Agatha Christie', category: 'Mystery', categories: ['fiction', 'mystery', 'adventure'], mood: 'Adventurous & Bold', year: '1951', description: 'A young traveler in Baghdad stumbles into a web of secrets, false names, and a meeting that must not fail.' },
+  { id: 'parker-pyne', title: 'Parker Pyne Investigates', author: 'Agatha Christie', category: 'Mystery', categories: ['fiction', 'mystery', 'short-stories'], mood: 'Mysterious & Dreamy', year: '1934', description: 'A discreet consultant offers happiness as a service, and finds that other people’s troubles are rarely simple.' },
+  { id: 'lupin-intervenes', title: 'Arsène Lupin Intervenes', author: 'Maurice Leblanc', category: 'Mystery', categories: ['fiction', 'mystery', 'adventure'], mood: 'Adventurous & Bold', year: '1928', description: 'A private detective named Jim Barnett solves impossible cases, while Paris wonders who he really is.' },
+  { id: 'eight-strokes', title: 'The Eight Strokes of the Clock', author: 'Maurice Leblanc', category: 'Mystery', categories: ['fiction', 'mystery', 'adventure'], mood: 'Adventurous & Bold', year: '1923', description: 'Eight linked adventures in which Arsène Lupin turns puzzles, clocks, and disguises into a contest of nerve.' },
+  { id: 'study-in-scarlet', title: 'A Study in Scarlet', author: 'Arthur Conan Doyle', category: 'Mystery', categories: ['fiction', 'mystery', 'classics'], mood: 'Mysterious & Dreamy', year: '1887', description: 'The first Sherlock Holmes case, beginning with a locked room, a strange word, and a partnership just starting.' },
+  { id: 'presence-of-crime', title: 'In the Presence of Crime', author: 'Khaled Al-Sulaili', category: 'Mystery', categories: ['fiction', 'mystery'], mood: 'Mysterious & Dreamy', year: '2021', description: 'A compact crime novel that keeps the reader close to the scene, the suspects, and the pressure of what happened.' },
+  { id: 'notes-underground', title: 'Notes from Underground', author: 'Fyodor Dostoevsky', category: 'Classics', categories: ['fiction', 'classics'], mood: 'Thoughtful & Introspective', year: '1864', description: 'A brilliant, bitter monologue from a man who refuses consolation and insists on his own difficult freedom.' },
+  { id: 'art-of-saying-no', title: 'The Art of Saying No', author: 'Damon Zahariades', category: 'Nonfiction', categories: ['nonfiction'], mood: 'Thoughtful & Introspective', year: '2017', description: 'A practical guide to setting boundaries, declining requests, and keeping time and energy without guilt.' },
+  { id: 'art-of-war', title: 'The Art of War', author: 'Sun Tzu', category: 'Nonfiction', categories: ['nonfiction', 'classics'], mood: 'Thoughtful & Introspective', description: 'A concise classic of strategy, timing, and restraint, still read for the clarity of its counsel.' },
+  { id: 'ginza-stationery', title: 'Letters from the Ginza Shihodo Stationery Shop', author: 'Kenji Ueda', category: 'Contemporary Fiction', categories: ['fiction', 'contemporary'], mood: 'Hopeful & Tender', year: '2016', description: 'In a small Ginza stationery shop, letters, paper, and careful listening help visitors say what they could not.' },
+  { id: 'nine-lives-bookshop', title: 'The Nine Lives of a Bookshop Cat', author: 'Kentaro Utsugi', category: 'Fantasy', categories: ['fiction', 'fantasy'], mood: 'Cozy & Comforting', year: '2024', description: 'A bookshop with too few customers and too many secrets becomes a refuge for stories that refuse to stay finished.' },
+  { id: 'before-i-knew', title: 'Before I Knew I Loved You', author: 'Toshikazu Kawaguchi', category: 'Magical Realism', categories: ['fiction', 'magical-realism', 'fantasy'], mood: 'Hopeful & Tender', year: '2024', description: 'Another visit to the Tokyo café where a brief return to the past asks what love looks like once it is recognized.' },
+  { id: 'self-portraits', title: 'Self-Portraits', author: 'Osamu Dazai', category: 'Literary Fiction', categories: ['fiction', 'literary', 'short-stories'], mood: 'Thoughtful & Introspective', year: '2024', description: 'A gathering of Dazai’s autobiographical stories, candid, restless, and unwilling to flatter the self.' },
+  { id: 'no-one-knows', title: 'No One Knows', author: 'Osamu Dazai', category: 'Literary Fiction', categories: ['fiction', 'literary', 'short-stories'], mood: 'Bittersweet & Moving', year: '2025', description: 'Stories told from women’s points of view, where private feeling pushes against the roles the world assigns.' },
+  { id: 'justice-smile', title: 'Justice with a Smile', author: 'Osamu Dazai', category: 'Literary Fiction', categories: ['fiction', 'literary'], mood: 'Thoughtful & Introspective', year: '2026', description: 'A young actor’s choice between study and the stage becomes a tender, uneasy portrait of ambition and family strain.' },
+  { id: 'hot-chocolate', title: 'Hot Chocolate on Thursday', author: 'Michiko Aoyama', category: 'Contemporary Fiction', categories: ['fiction', 'contemporary'], mood: 'Cozy & Comforting', year: '2017', description: 'Around a small Tokyo café, ordinary Thursdays open into quiet stories of work, loneliness, and unexpected kindness.' },
+  { id: 'okay-not-along', title: 'It’s Okay Not to Get Along with Everyone', author: 'Dancing Snail', category: 'Nonfiction', categories: ['nonfiction'], mood: 'Hopeful & Tender', year: '2020', description: 'An illustrated guide to gentler boundaries, honest distance, and the relief of not pleasing everyone.' },
+  { id: 'healing-hippo', title: 'The Healing Hippo of Hinode Park', author: 'Michiko Aoyama', category: 'Contemporary Fiction', categories: ['fiction', 'contemporary'], mood: 'Hopeful & Tender', year: '2025', description: 'Neighbors in one apartment block find their way to a playground hippo, and to the small healings a community can offer.' },
+  { id: 'diary-of-a-cat', title: 'Diary of a Cat', author: 'Mayumi Nagano', category: 'Contemporary Fiction', categories: ['fiction', 'contemporary'], mood: 'Cozy & Comforting', year: '2012', description: 'A household diary follows meals, seasons, and domestic mishaps through the curious eyes of a new arrival.' },
+  { id: 'lantern-memories', title: 'The Lantern of Lost Memories', author: 'Sanaka Hiiragi', category: 'Magical Realism', categories: ['fiction', 'magical-realism'], mood: 'Bittersweet & Moving', year: '2019', description: 'In a quiet photo studio between worlds, visitors choose the memories they want to carry forward.' },
+  { id: 'tear-and-smile', title: 'A Tear and a Smile', author: 'Kahlil Gibran', category: 'Poetry', categories: ['poetry'], mood: 'Bittersweet & Moving', year: '1914', description: 'Early poems and prose pieces in which sorrow and delight sit close together.' },
+  { id: 'apartment-freedom', title: 'An Apartment Called Freedom', author: 'Ghazi Algosaibi', category: 'Literary Fiction', categories: ['fiction', 'literary'], mood: 'Thoughtful & Introspective', year: '1994', description: 'A novel of exile, memory, and the rooms people build when home is no longer a simple place.' },
+  { id: 'insulted-injured', title: 'The Insulted and Injured', author: 'Fyodor Dostoevsky', category: 'Classics', categories: ['fiction', 'classics'], mood: 'Bittersweet & Moving', year: '1861', description: 'A Petersburg novel of wounded pride, young love, and the people society is quick to overlook.' },
+  { id: 'before-forget-kindness', title: 'Before We Forget Kindness', author: 'Toshikazu Kawaguchi', category: 'Magical Realism', categories: ['fiction', 'magical-realism', 'fantasy'], mood: 'Hopeful & Tender', year: '2023', description: 'The café’s strict rules return, and four visitors learn that kindness is easiest to lose when it is most needed.' },
+  { id: 'tyll', title: 'Tyll', author: 'Daniel Kehlmann', category: 'Historical Fiction', categories: ['fiction', 'historical'], mood: 'Adventurous & Bold', year: '2017', description: 'A jester moves through the Thirty Years’ War, turning performance, hunger, and rumor into a way of surviving history.' },
+  { id: 'before-memory-fades', title: 'Before Your Memory Fades', author: 'Toshikazu Kawaguchi', category: 'Magical Realism', categories: ['fiction', 'magical-realism', 'fantasy'], mood: 'Hopeful & Tender', year: '2018', description: 'A café visit offers one more chance to sit with someone before memory itself begins to thin.' },
+  { id: 'before-we-say-goodbye', title: 'Before We Say Goodbye', author: 'Toshikazu Kawaguchi', category: 'Magical Realism', categories: ['fiction', 'magical-realism', 'fantasy'], mood: 'Bittersweet & Moving', year: '2021', description: 'Four guests return to the café because some farewells were never spoken while there was still time.' },
+  { id: 'journey-tokyo', title: 'Journey to Tokyo', author: 'Sakunosuke Oda', category: 'Literary Fiction', categories: ['fiction', 'literary', 'short-stories'], mood: 'Thoughtful & Introspective', description: 'Short stories of city streets, small shops, and restless lives, told with a vivid feel for place.' },
+  { id: 'goat-songs', title: 'Goat Songs', author: 'Chuya Nakahara', category: 'Poetry', categories: ['poetry'], mood: 'Mysterious & Dreamy', year: '1934', description: 'A modernist poetry collection of loneliness, song, and sudden tenderness from one of Japan’s essential poets.' },
+  { id: 'hill-house', title: 'The Haunting of Hill House', author: 'Shirley Jackson', category: 'Classics', categories: ['fiction', 'classics', 'mystery'], mood: 'Mysterious & Dreamy', year: '1959', description: 'Four visitors come to a strange house, and the most frightening rooms may be the ones inside the mind.' },
+  { id: 'granada', title: 'Granada', author: 'Radwa Ashour', category: 'Historical Fiction', categories: ['fiction', 'historical'], mood: 'Bittersweet & Moving', year: '1994', description: 'A family in Granada lives through the city’s fall and the long aftermath of conquest, exile, and memory.' },
+  { id: 'tell-tale-heart', title: 'The Tell-Tale Heart', author: 'Edgar Allan Poe', category: 'Classics', categories: ['fiction', 'classics', 'short-stories'], mood: 'Mysterious & Dreamy', year: '1843', description: 'A short, feverish tale in which guilt becomes louder than any secret a narrator tries to keep.' },
+  { id: 'ivan-ilyich', title: 'The Death of Ivan Ilyich', author: 'Leo Tolstoy', category: 'Classics', categories: ['fiction', 'classics'], mood: 'Bittersweet & Moving', year: '1886', description: 'A respected official faces illness and, for the first time, the unlived truth of an ordinary successful life.' },
+  { id: 'poe-poems', title: 'The Complete Poems of Edgar Allan Poe', author: 'Edgar Allan Poe', category: 'Poetry', categories: ['poetry', 'classics'], mood: 'Mysterious & Dreamy', description: 'Poe’s poems gathered together: musical, haunted, and built around loss, night, and impossible beauty.' },
+  { id: 'the-idiot', title: 'The Idiot', author: 'Fyodor Dostoevsky', category: 'Classics', categories: ['fiction', 'classics'], mood: 'Bittersweet & Moving', year: '1869', description: 'A gentle, truthful man returns to Petersburg and unsettles a society that does not know what to do with goodness.' },
+  { id: 'crime-punishment', title: 'Crime and Punishment', author: 'Fyodor Dostoevsky', category: 'Classics', categories: ['fiction', 'classics'], mood: 'Thoughtful & Introspective', year: '1866', description: 'A student commits a terrible act and then cannot escape the moral and psychological cost of what he has done.' },
+  { id: 'rashomon', title: 'Rashomon and Seventeen Other Stories', author: 'Ryunosuke Akutagawa', category: 'Classics', categories: ['fiction', 'classics', 'short-stories'], mood: 'Mysterious & Dreamy', year: '1915', description: 'Sharp, elegant stories of pride, doubt, and the unstable line between what people do and what they claim.' },
+  { id: 'nineteen-eighty-four', title: '1984', author: 'George Orwell', category: 'Classics', categories: ['fiction', 'classics', 'science-fiction'], mood: 'Mysterious & Dreamy', year: '1949', description: 'In a watched city, a man begins to question the language, history, and fear that hold his world in place.' },
+  { id: 'palace-of-desire', title: 'Palace of Desire', author: 'Naguib Mahfouz', category: 'Literary Fiction', categories: ['fiction', 'literary', 'historical'], mood: 'Bittersweet & Moving', year: '1957', description: 'The second Cairo Trilogy novel follows a family through desire, disappointment, and a changing city.' },
+  { id: 'the-search', title: 'The Search', author: 'Naguib Mahfouz', category: 'Literary Fiction', categories: ['fiction', 'literary'], mood: 'Thoughtful & Introspective', year: '1964', description: 'A young man sets out to find the father he never knew, and the search becomes a harder question about meaning.' },
+  { id: 'place-aux-herbes', title: 'The Place-aux-Herbes Bookshop', author: 'Éric de Kermel', category: 'Contemporary Fiction', categories: ['fiction', 'contemporary'], mood: 'Cozy & Comforting', year: '2017', description: 'A woman leaves Paris to keep a small bookshop, where readers arrive with questions only the right book can meet.' },
+  { id: 'kafka-shore', title: 'Kafka on the Shore', author: 'Haruki Murakami', category: 'Magical Realism', categories: ['fiction', 'magical-realism', 'literary'], mood: 'Mysterious & Dreamy', year: '2002', description: 'A runaway teenager and an older man follow separate roads that bend toward the same strange shore.' },
+];
 seedBooks.push(...expandedSeedBooks);
+seedBooks.push(...addedCatalogBooks);
 const seedShelf = {
   'whispering-rooms': 'reading',
   'before-coffee': 'reading',
@@ -70,7 +127,8 @@ const defaultCollections = () => [
 ];
 const STANDARD_GENRES = [
   'Classics', 'Contemporary Fiction', 'Fantasy', 'Science Fiction', 'Historical Fiction',
-  'Adventure', 'Magical Realism', 'Literary Fiction', 'Children’s Literature'
+  'Adventure', 'Magical Realism', 'Literary Fiction', 'Children’s Literature',
+  'Mystery', 'Poetry', 'Nonfiction'
 ];
 const STANDARD_MOODS = [
   'Quiet & Reflective', 'Cozy & Comforting', 'Adventurous & Bold', 'Whimsical & Playful',
@@ -109,7 +167,7 @@ const catalogStoryCovers = {
   "the-hobbit": {
     "skin": "cover-story-forest",
     "kicker": "A SMALL HOME, A GRAND ADVENTURE",
-    "art": "<path d=\"M17 53c18-8 47-8 66 0l-5 7c-17-3-37-3-55 1Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"m31 52 19-31 8 23 24 8-5 7c-14-4-29-4-46-1Z\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M20 78h23c5 0 7-5 12-5 5 0 6 4 3 8H20Zm37 1h19c5 0 8-4 13-4 4 0 5 4 2 7H57Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M37 76v6m36-5v6\" stroke=\"var(--story-accent)\" stroke-width=\"3\"/>",
+    "art": "<path d=\"M17 53c18-8 47-8 66 0l-5 7c-17-3-37-3-55 1Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"m31 52 19-31 8 23 24 8-5 7c-14-4-29-4-46-1Z\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M42 84V64a8 8 0 0 1 16 0v20Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><circle cx=\"54\" cy=\"74\" r=\"1.6\" fill=\"var(--story-accent)\"/>",
   },
   "earthsea": {
     "skin": "cover-story-sea",
@@ -168,7 +226,7 @@ const catalogStoryCovers = {
   "addie-larue": {
     "skin": "cover-story-plum",
     "kicker": "A MEMORY THAT WILL NOT FADE",
-    "art": "<path d=\"M22 28h56v58H22Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M29 35h42v42H29Z\" fill=\"none\" stroke=\"var(--story-accent)\" stroke-width=\"2.5\"/><path d=\"M39 67c4-12 10-18 16-18s12 6 16 18\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><path d=\"M45 56c0-5 4-8 9-8s9 3 9 8\" fill=\"none\" stroke=\"var(--story-accent)\" stroke-width=\"2.5\"/><path d=\"M17 89h66M31 82h38\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><path d=\"M80 36h8m-4-4v8\" stroke=\"var(--story-accent)\" stroke-width=\"2\"/>",
+    "art": "<path d=\"M22 28h56v58H22Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M29 35h42v42H29Z\" fill=\"none\" stroke=\"var(--story-accent)\" stroke-width=\"2.5\"/><path d=\"m50 46 3 8 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M17 89h66M31 82h38\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><path d=\"M80 36h8m-4-4v8\" stroke=\"var(--story-accent)\" stroke-width=\"2\"/>",
   },
   "pride-prejudice": {
     "skin": "cover-story-rose",
@@ -296,7 +354,7 @@ const catalogStoryCovers = {
   "guest-cat": {
     "skin": "cover-story-sea",
     "kicker": "A CAT WHO CAME TO STAY",
-    "art": "<path d=\"M22 84V40h56v44Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M30 48h40v22H30Z\" fill=\"var(--story-panel)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M38 78c4-10 8-14 12-14s8 4 12 14\" fill=\"var(--story-accent)\"/><path d=\"M44 64c0-6 4-10 6-10s6 4 6 10\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M46 58h2m6 0h2\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M18 88h64\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+    "art": "<path d=\"M22 84V40h56v44Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M30 48h40v22H30Z\" fill=\"var(--story-panel)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M36 72h28v8a8 8 0 0 1-8 8H44a8 8 0 0 1-8-8Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M64 74h6a5 5 0 0 1 0 10h-6\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.2\"/><path d=\"M18 88h64\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
   },
   "convenience-store-woman": {
     "skin": "cover-story-wheat",
@@ -311,7 +369,7 @@ const catalogStoryCovers = {
   "travelling-cat": {
     "skin": "cover-story-forest",
     "kicker": "A JOURNEY WITH A LOYAL CAT",
-    "art": "<path d=\"M14 78h72\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M22 70h40l8-16h16v16\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"34\" cy=\"74\" r=\"6\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><circle cx=\"70\" cy=\"74\" r=\"6\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M48 54c3-8 8-10 12-6 2-6 10-4 10 2 4 0 6 6 2 10H46c-4-4-2-8 2-6Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/>"
+    "art": "<path d=\"M14 78h72\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M22 70h40l8-16h16v16\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"34\" cy=\"74\" r=\"6\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><circle cx=\"70\" cy=\"74\" r=\"6\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M46 50h22v16H46Z\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2.2\"/><path d=\"M52 50v-5h10v5\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/>"
   },
   "morisaki-bookshop": {
     "skin": "cover-story-plum",
@@ -326,7 +384,7 @@ const catalogStoryCovers = {
   "cat-saved-books": {
     "skin": "cover-story-rose",
     "kicker": "A CAT, A BOY, A RESCUE OF BOOKS",
-    "art": "<path d=\"M22 80V48h28v32Zm30 0V40h26v40Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M28 56h16m-16 8h16m22-16h14m-14 8h14\" stroke=\"var(--story-accent)\" stroke-width=\"2\"/><path d=\"M58 78c3-9 8-12 12-12s8 4 10 12\" fill=\"var(--story-accent)\"/><path d=\"M64 66c0-5 3-8 6-8s6 3 6 8\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.2\"/><path d=\"M16 86h68\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+    "art": "<path d=\"M22 80V48h28v32Zm30 0V40h26v40Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M28 56h16m-16 8h16m22-16h14m-14 8h14\" stroke=\"var(--story-accent)\" stroke-width=\"2\"/><path d=\"M64 78V62h12v16Z\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2.2\"/><path d=\"M67 62V56h6v6\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><circle cx=\"70\" cy=\"70\" r=\"2\" fill=\"var(--story-paper)\"/><path d=\"M16 86h68\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
   },
   "jane-eyre": {
     "skin": "cover-story-blue",
@@ -367,8 +425,282 @@ const catalogStoryCovers = {
     "skin": "cover-story-blue",
     "kicker": "A WINDOW OPEN TO NEVERLAND",
     "art": "<path d=\"M24 84V40h52v44Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M34 50h32v22H34Z\" fill=\"var(--story-panel)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M50 50v22M34 61h32\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"m68 28 3 7 7 1-6 4 2 7-6-4-6 4 2-7-6-4 7-1Z\" fill=\"var(--story-accent)\"/><path d=\"M18 88h64\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "enchanted-forest": {
+    "skin": "cover-story-forest",
+    "kicker": "A FOREST WITH A HIDDEN PATH",
+    "art": "<path d=\"M18 86V48l14-18 12 16 14-22 16 24 10-12v50Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M46 86c2-16 8-24 18-30\" fill=\"none\" stroke=\"var(--story-accent)\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M16 88h68\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "winter-notes": {
+    "skin": "cover-story-blue",
+    "kicker": "NOTES FROM A WINTER JOURNEY",
+    "art": "<path d=\"M24 28h52v58H24Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M34 42h32m-32 10h32m-32 10h22\" stroke=\"var(--story-accent)\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><path d=\"M62 22v14\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><circle cx=\"70\" cy=\"70\" r=\"3\" fill=\"var(--story-accent)\"/>",
+    "panel": true
+  },
+  "infinity-palm": {
+    "skin": "cover-story-wheat",
+    "kicker": "A FIRST STORY HELD IN WONDER",
+    "art": "<path d=\"M50 78V40\" stroke=\"var(--story-ink)\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M50 48c-16-2-24-12-22-22 12 2 20 10 22 22Zm0 0c16-2 24-12 22-22-12 2-20 10-22 22Z\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2.2\"/><circle cx=\"50\" cy=\"78\" r=\"8\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M22 88h56\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "necklace-of-jewels": {
+    "skin": "cover-story-rose",
+    "kicker": "A STRING OF QUIET JEWELS",
+    "art": "<path d=\"M22 36c8 28 48 28 56 0\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><circle cx=\"28\" cy=\"48\" r=\"5\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><circle cx=\"40\" cy=\"60\" r=\"6\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><circle cx=\"50\" cy=\"64\" r=\"7\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><circle cx=\"60\" cy=\"60\" r=\"6\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><circle cx=\"72\" cy=\"48\" r=\"5\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/>"
+  },
+  "autumn-pomegranate": {
+    "skin": "cover-story-coral",
+    "kicker": "A TREE AT THE END OF AUTUMN",
+    "art": "<path d=\"M50 86V48\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M50 52c-18 2-26-10-18-22 10 4 16 12 18 22Zm0 4c18 0 26-12 16-24-10 6-14 14-16 24Z\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2.2\"/><circle cx=\"50\" cy=\"62\" r=\"10\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M22 88h56\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "metamorphosis": {
+    "skin": "cover-story-plum",
+    "kicker": "A ROOM THAT NO LONGER FITS",
+    "art": "<path d=\"M22 84V32h56v52Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M34 84V52h32v32\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M40 40h20v10H40Z\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M18 88h64\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "the-stranger": {
+    "skin": "cover-story-wheat",
+    "kicker": "A HARSH SUN, A QUIET SHORE",
+    "art": "<circle cx=\"68\" cy=\"32\" r=\"14\" fill=\"var(--story-accent)\"/><path d=\"M12 70h76v16H12Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M12 78c14-8 28-8 42 0s28 8 34 0\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M28 70V52h8v18\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/>"
+  },
+  "arabian-nights": {
+    "skin": "cover-story-moon",
+    "kicker": "A LAMP, A NIGHT, A STORY",
+    "art": "<path d=\"M28 62h36l8 14H20Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M40 62c0-12 8-18 16-22 2 8 8 12 8 22\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2.2\"/><path d=\"M70 34c-10 2-14 12-8 20 6-2 12-8 8-20Z\" fill=\"var(--story-paper)\"/><path d=\"m24 30 2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1Z\" fill=\"var(--story-paper)\"/>"
+  },
+  "one-no-one": {
+    "skin": "cover-story-paper",
+    "kicker": "ONE FACE, MANY REFLECTIONS",
+    "art": "<ellipse cx=\"50\" cy=\"52\" rx=\"24\" ry=\"30\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><ellipse cx=\"50\" cy=\"52\" rx=\"16\" ry=\"22\" fill=\"none\" stroke=\"var(--story-accent)\" stroke-width=\"2.5\"/><path d=\"M50 84v8M36 90h28\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>"
+  },
+  "caligula": {
+    "skin": "cover-story-red",
+    "kicker": "A CROWN AND AN EMPTY THRONE",
+    "art": "<path d=\"M28 48h44l-6 16H34Z\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M32 48 38 30l12 12 12-12 6 18\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M30 78h40v10H30Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M22 90h56\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "black-coffee": {
+    "skin": "cover-story-coffee",
+    "kicker": "A CUP, A FORMULA, A CLOSED ROOM",
+    "art": "<path d=\"M30 48h34v26a14 14 0 0 1-14 14H44a14 14 0 0 1-14-14Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M64 56h8a9 9 0 0 1 0 18h-8\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M40 40c-4-6 4-8 0-14m14 14c-4-6 4-8 0-14\" fill=\"none\" stroke=\"var(--story-accent)\" stroke-width=\"2.5\"/><path d=\"M24 90h50\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "labours-hercules": {
+    "skin": "cover-story-wheat",
+    "kicker": "TWELVE CASES, ONE LAST LABOUR",
+    "art": "<circle cx=\"50\" cy=\"52\" r=\"28\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M50 28v8m0 32v8M26 52h8m32 0h8M33 35l6 6m22 22 6 6M67 35l-6 6M39 67l-6 6\" stroke=\"var(--story-accent)\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><circle cx=\"50\" cy=\"52\" r=\"6\" fill=\"var(--story-accent)\"/>",
+    "panel": true
+  },
+  "they-came-baghdad": {
+    "skin": "cover-story-coral",
+    "kicker": "A GATE, A MEETING, A SECRET",
+    "art": "<path d=\"M20 86V46a30 30 0 0 1 60 0v40Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M36 86V58a14 14 0 0 1 28 0v28\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M16 88h68\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><circle cx=\"68\" cy=\"32\" r=\"8\" fill=\"var(--story-accent)\"/>"
+  },
+  "parker-pyne": {
+    "skin": "cover-story-sea",
+    "kicker": "A CARD FOR OTHER PEOPLE'S TROUBLES",
+    "art": "<path d=\"M22 34h56v40H22Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M32 48h36m-36 10h24\" stroke=\"var(--story-accent)\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><path d=\"M30 80h40\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><circle cx=\"68\" cy=\"64\" r=\"6\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/>"
+  },
+  "lupin-intervenes": {
+    "skin": "cover-story-blue",
+    "kicker": "A HAT, A CANE, A BORROWED NAME",
+    "art": "<path d=\"M28 58h44l-6 10H34Z\" fill=\"var(--story-ink)\"/><path d=\"M36 58c0-16 8-24 14-24s14 8 14 24\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M62 70v18\" stroke=\"var(--story-accent)\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M22 90h56\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "eight-strokes": {
+    "skin": "cover-story-plum",
+    "kicker": "EIGHT STROKES, EIGHT PUZZLES",
+    "art": "<circle cx=\"50\" cy=\"52\" r=\"28\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M50 52V34m0 18 14 8\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M50 26v6m0 40v6M24 52h6m40 0h6\" stroke=\"var(--story-accent)\" stroke-width=\"2.5\"/>",
+    "panel": true
+  },
+  "study-in-scarlet": {
+    "skin": "cover-story-red",
+    "kicker": "A GLASS, A WORD, A FIRST CASE",
+    "art": "<circle cx=\"44\" cy=\"46\" r=\"18\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"m57 59 18 20\" stroke=\"var(--story-ink)\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M36 46h16\" stroke=\"var(--story-accent)\" stroke-width=\"2.5\"/><path d=\"M22 88h56\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "presence-of-crime": {
+    "skin": "cover-story-plum",
+    "kicker": "A SEALED ROOM, A WAITING LETTER",
+    "art": "<path d=\"M20 40h60v36H20Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"m20 40 30 20 30-20\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><circle cx=\"50\" cy=\"62\" r=\"7\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M18 86h64\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "notes-underground": {
+    "skin": "cover-story-stupid",
+    "kicker": "A VOICE FROM UNDER THE FLOOR",
+    "art": "<path d=\"M18 30h64v18H18Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M28 48v36m16-28v28m16-20v20m16-28v28\" stroke=\"var(--story-accent)\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M22 88h56\" stroke=\"var(--story-paper)\" stroke-width=\"2.5\"/>"
+  },
+  "art-of-saying-no": {
+    "skin": "cover-story-sea",
+    "kicker": "A CLOSED DOOR, A CLEARER DAY",
+    "art": "<path d=\"M30 86V28h40v58Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><circle cx=\"60\" cy=\"58\" r=\"3\" fill=\"var(--story-accent)\"/><path d=\"M22 88h56\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M38 40h24\" stroke=\"var(--story-accent)\" stroke-width=\"2.5\"/>"
+  },
+  "art-of-war": {
+    "skin": "cover-story-forest",
+    "kicker": "A MAP, A BANNER, A MEASURED PLAN",
+    "art": "<path d=\"M18 30h50v52H18Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M28 46h30m-30 12h22m-22 12h26\" stroke=\"var(--story-accent)\" stroke-width=\"2.5\"/><path d=\"M72 28v52\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M72 30h16l-6 10 6 10H72Z\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/>"
+  },
+  "ginza-stationery": {
+    "skin": "cover-story-pearl",
+    "kicker": "PAPER, INK, AND A CAREFUL LETTER",
+    "art": "<path d=\"M24 30h40v52H24Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M32 44h24m-24 10h24m-24 10h16\" stroke=\"var(--story-accent)\" stroke-width=\"2.2\"/><path d=\"M68 58h16v24H68Z\" fill=\"var(--story-panel)\" stroke=\"var(--story-ink)\" stroke-width=\"2.2\"/><path d=\"m68 58 8 8 8-8\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/>"
+  },
+  "nine-lives-bookshop": {
+    "skin": "cover-story-rose",
+    "kicker": "A SHOP OF UNFINISHED STORIES",
+    "art": "<path d=\"M18 84V40h64v44Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M26 50h12v26H26Zm18 0h12v26H44Zm18 0h12v26H62Z\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M22 42h56\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M16 88h68\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "before-i-knew": {
+    "skin": "cover-story-coffee",
+    "kicker": "ONE MORE CUP, ONE RECOGNIZED LOVE",
+    "art": "<circle cx=\"70\" cy=\"30\" r=\"12\" fill=\"var(--story-accent)\"/><path d=\"M28 50h38v24a14 14 0 0 1-14 14H42a14 14 0 0 1-14-14Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M66 58h8a8 8 0 0 1 0 16h-8\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M22 90h54\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "self-portraits": {
+    "skin": "cover-story-paper",
+    "kicker": "AN EMPTY FRAME, A CANDID PAGE",
+    "art": "<path d=\"M24 26h52v56H24Z\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M32 34h36v40H32Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-accent)\" stroke-width=\"2.5\"/><path d=\"M40 48h20m-20 10h14\" stroke=\"var(--story-ink)\" stroke-width=\"2.2\"/>"
+  },
+  "no-one-knows": {
+    "skin": "cover-story-rose",
+    "kicker": "A CLOSED DIARY, AN UNSPOKEN DAY",
+    "art": "<path d=\"M28 28h44v56H28Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M28 28h10v56H28Z\" fill=\"var(--story-accent)\"/><path d=\"M46 46h18m-18 10h14\" stroke=\"var(--story-ink)\" stroke-width=\"2.2\"/><path d=\"M22 88h56\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "justice-smile": {
+    "skin": "cover-story-coral",
+    "kicker": "A CURTAIN, A SCRIPT, A CHOICE",
+    "art": "<path d=\"M18 28h64v16H18Z\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M24 44c8 18 8 28 0 42m52-42c-8 18-8 28 0 42\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M38 58h24v24H38Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M44 68h12\" stroke=\"var(--story-accent)\" stroke-width=\"2\"/>"
+  },
+  "hot-chocolate": {
+    "skin": "cover-story-bean",
+    "kicker": "A THURSDAY CUP AND A QUIET TABLE",
+    "art": "<path d=\"M28 50h36v26a14 14 0 0 1-14 14H42a14 14 0 0 1-14-14Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M64 58h8a8 8 0 0 1 0 16h-8\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M38 44c-4-7 4-8 0-14m14 14c-4-7 4-8 0-14\" fill=\"none\" stroke=\"var(--story-accent)\" stroke-width=\"2.5\"/><path d=\"M22 90h52\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "okay-not-along": {
+    "skin": "cover-story-garden",
+    "kicker": "TWO CHAIRS, A LITTLE DISTANCE",
+    "art": "<path d=\"M22 70h22v14H22Zm34 0h22v14H56Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M26 70V52h14v18m36 0V52h-14v18\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M18 88h64\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><circle cx=\"50\" cy=\"36\" r=\"8\" fill=\"var(--story-accent)\"/>"
+  },
+  "healing-hippo": {
+    "skin": "cover-story-sea",
+    "kicker": "A PARK BENCH AND A SMALL SLIDE",
+    "art": "<path d=\"M18 78h40v8H18Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M24 78V64h28v14\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M64 78 78 48h8v30\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2.2\"/><path d=\"M16 88h68\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><circle cx=\"30\" cy=\"36\" r=\"8\" fill=\"var(--story-accent)\"/>"
+  },
+  "diary-of-a-cat": {
+    "skin": "cover-story-wheat",
+    "kicker": "A HOUSEHOLD DIARY AND A BOWL",
+    "art": "<path d=\"M22 30h40v52H22Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M30 44h24m-24 10h24m-24 10h16\" stroke=\"var(--story-accent)\" stroke-width=\"2.2\"/><path d=\"M66 68h20v10a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.2\"/><path d=\"M20 88h64\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "lantern-memories": {
+    "skin": "cover-story-moon",
+    "kicker": "A LANTERN BETWEEN TWO MEMORIES",
+    "art": "<path d=\"M40 34h20v8H40Z\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M36 42h28v32H36Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M42 50h16v16H42Z\" fill=\"var(--story-accent)\"/><path d=\"M50 28v6m0 40v10\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M22 88h56\" stroke=\"var(--story-paper)\" stroke-width=\"2.5\"/>"
+  },
+  "tear-and-smile": {
+    "skin": "cover-story-blue",
+    "kicker": "SORROW AND DELIGHT, SIDE BY SIDE",
+    "art": "<path d=\"M34 40c0 14-10 18-10 28a10 10 0 0 0 20 0c0-10-10-14-10-28Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M66 36c8 4 12 12 8 20\" fill=\"none\" stroke=\"var(--story-accent)\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M58 62c6 2 12 2 18 0\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><path d=\"M22 88h56\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "apartment-freedom": {
+    "skin": "cover-story-coral",
+    "kicker": "A WINDOW IN A BORROWED CITY",
+    "art": "<path d=\"M22 84V32h56v52Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M32 42h16v18H32Zm20 0h16v18H52ZM32 64h16v14H32Zm20 0h16v14H52Z\" fill=\"var(--story-panel)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M18 88h64\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "insulted-injured": {
+    "skin": "cover-story-blue",
+    "kicker": "A BRIDGE OVER A COLD RIVER",
+    "art": "<path d=\"M10 70c16-8 28-8 40 0s24 8 40 0v18H10Z\" fill=\"var(--story-accent)\"/><path d=\"M22 70V52h56v18M30 52V40m40 12V40M18 72h64\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><circle cx=\"70\" cy=\"30\" r=\"10\" fill=\"var(--story-paper)\"/>"
+  },
+  "before-forget-kindness": {
+    "skin": "cover-story-coffee",
+    "kicker": "A CHAIR KEPT FOR ONE MORE VISIT",
+    "art": "<path d=\"M30 78V50h28v28\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M30 50h28M34 78v10m20-10v10\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><circle cx=\"70\" cy=\"34\" r=\"12\" fill=\"var(--story-accent)\"/><path d=\"M22 90h56\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "tyll": {
+    "skin": "cover-story-wheat",
+    "kicker": "BELLS, A ROAD, A HARD CENTURY",
+    "art": "<path d=\"M18 78c16-20 28-28 46-34\" fill=\"none\" stroke=\"var(--story-accent)\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M58 36c8 0 14 6 14 14v8H44v-8c0-8 6-14 14-14Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><circle cx=\"58\" cy=\"64\" r=\"4\" fill=\"var(--story-accent)\"/><path d=\"M16 88h68\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "before-memory-fades": {
+    "skin": "cover-story-coffee",
+    "kicker": "A CLOCK BEFORE MEMORY THINS",
+    "art": "<circle cx=\"50\" cy=\"50\" r=\"26\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M50 50V34m0 16 12 8\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M28 78h36v10H28Z\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/>"
+  },
+  "before-we-say-goodbye": {
+    "skin": "cover-story-rose",
+    "kicker": "A TICKET FOR AN UNSAID FAREWELL",
+    "art": "<path d=\"M18 38h64v32H18Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M30 50h28m-28 10h18\" stroke=\"var(--story-accent)\" stroke-width=\"2.5\"/><circle cx=\"70\" cy=\"54\" r=\"6\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M22 84h56\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "journey-tokyo": {
+    "skin": "cover-story-bean",
+    "kicker": "A TRAIN INTO THE CITY",
+    "art": "<path d=\"M16 44h60c8 0 12 6 12 14v14H16Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M26 52h14v12H26Zm22 0h14v12H48Z\" fill=\"var(--story-panel)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><circle cx=\"32\" cy=\"76\" r=\"6\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><circle cx=\"68\" cy=\"76\" r=\"6\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M14 86h72\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "goat-songs": {
+    "skin": "cover-story-moon",
+    "kicker": "A SONG UNDER A PALE MOON",
+    "art": "<path d=\"M68 28c-12 3-16 16-8 24 6 6 16 4 20-2-10 1-16-8-12-22Z\" fill=\"var(--story-paper)\"/><path d=\"M24 70c8-16 16-16 24 0m8 0c8-16 16-16 24 0\" fill=\"none\" stroke=\"var(--story-accent)\" stroke-width=\"2.5\"/><path d=\"M28 48h8v22h-8Zm16-8h8v30h-8Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M20 86h60\" stroke=\"var(--story-paper)\" stroke-width=\"2.5\"/>"
+  },
+  "hill-house": {
+    "skin": "cover-story-plum",
+    "kicker": "A HOUSE THAT WILL NOT SIT STILL",
+    "art": "<path d=\"M22 84V48l28-20 28 20v36Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M40 84V62h20v22\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2.2\"/><path d=\"M32 54h10v10H32Zm26 0h10v10H58Z\" fill=\"var(--story-panel)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M16 88h68\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "granada": {
+    "skin": "cover-story-coral",
+    "kicker": "AN ARCH OVER A LAST GARDEN",
+    "art": "<path d=\"M18 86V48a32 32 0 0 1 64 0v38Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M32 86V56a18 18 0 0 1 36 0v30\" fill=\"none\" stroke=\"var(--story-accent)\" stroke-width=\"3\"/><path d=\"M50 86V62\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M14 88h72\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "tell-tale-heart": {
+    "skin": "cover-story-stupid",
+    "kicker": "FLOORBOARDS AND A LATE CLOCK",
+    "art": "<path d=\"M18 40h64v44H18Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M18 54h64M18 68h64M34 40v44m32-44v44\" stroke=\"var(--story-accent)\" stroke-width=\"2\"/><circle cx=\"50\" cy=\"61\" r=\"8\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M50 61v-5m0 5 4 3\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/>"
+  },
+  "ivan-ilyich": {
+    "skin": "cover-story-paper",
+    "kicker": "AN ARMCHAIR AND A LAST CANDLE",
+    "art": "<path d=\"M28 78V52h36v26\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M28 52c0-10 8-16 18-16s18 6 18 16\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M70 70V48\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M70 48c0-8 6-10 6-16\" fill=\"none\" stroke=\"var(--story-accent)\" stroke-width=\"2.5\"/><path d=\"M20 88h60\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "poe-poems": {
+    "skin": "cover-story-blue",
+    "kicker": "A QUILL, A MOON, A NIGHT POEM",
+    "art": "<path d=\"M70 30c-12 3-16 16-8 24 6 6 16 4 20-2-10 1-16-8-12-22Z\" fill=\"var(--story-paper)\"/><path d=\"M28 78 62 34\" stroke=\"var(--story-ink)\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M58 30c8 2 12 8 10 14-8-2-12-8-10-14Z\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M22 86h40\" stroke=\"var(--story-paper)\" stroke-width=\"2.5\"/>"
+  },
+  "the-idiot": {
+    "skin": "cover-story-wheat",
+    "kicker": "A LETTER AND A WHITE FLOWER",
+    "art": "<path d=\"M22 40h40v36H22Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"m22 40 20 16 20-16\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><circle cx=\"70\" cy=\"62\" r=\"8\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M70 70v14\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M18 88h64\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "crime-punishment": {
+    "skin": "cover-story-plum",
+    "kicker": "A STAIR, A LAMP, A CLOSED DOOR",
+    "art": "<path d=\"M24 84V36h28v48\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M58 84V48h20v36\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M58 60h20M58 72h20\" stroke=\"var(--story-accent)\" stroke-width=\"2.5\"/><circle cx=\"38\" cy=\"52\" r=\"3\" fill=\"var(--story-accent)\"/><path d=\"M18 88h64\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "rashomon": {
+    "skin": "cover-story-red",
+    "kicker": "A GATE AND AN UNSETTLED STORY",
+    "art": "<path d=\"M18 40h64v12H18Z\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M26 52v34m48-34v34\" stroke=\"var(--story-ink)\" stroke-width=\"4\"/><path d=\"M22 36h56\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M16 88h68\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "nineteen-eighty-four": {
+    "skin": "cover-story-blue",
+    "kicker": "A SCREEN, A CLOCK, A WATCHED ROOM",
+    "art": "<path d=\"M20 28h60v40H20Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M30 40h40v16H30Z\" fill=\"var(--story-accent)\"/><path d=\"M44 68h12v10H44Z\" fill=\"var(--story-ink)\"/><circle cx=\"72\" cy=\"78\" r=\"8\" fill=\"none\" stroke=\"var(--story-paper)\" stroke-width=\"2.5\"/><path d=\"M72 78v-4\" stroke=\"var(--story-paper)\" stroke-width=\"2\"/>"
+  },
+  "palace-of-desire": {
+    "skin": "cover-story-coral",
+    "kicker": "A PALACE WINDOW OVER THE CITY",
+    "art": "<path d=\"M20 84V40h60v44Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M32 52h14v20H32Zm22 0h14v20H54Z\" fill=\"var(--story-panel)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M28 40 50 24l22 16\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M16 88h68\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "the-search": {
+    "skin": "cover-story-wheat",
+    "kicker": "A ROAD, A KEY, A HARDER QUESTION",
+    "art": "<path d=\"M18 78c18-8 28-22 46-40\" fill=\"none\" stroke=\"var(--story-accent)\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"68\" cy=\"58\" r=\"10\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M76 66v16h8\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M16 88h68\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "place-aux-herbes": {
+    "skin": "cover-story-garden",
+    "kicker": "A SMALL SHOP AND AN OPEN BOOK",
+    "art": "<path d=\"M18 84V42h64v42Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M28 52h18v24H28Zm26 0h18v24H54Z\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M46 52v24\" stroke=\"var(--story-paper)\" stroke-width=\"2\"/><path d=\"M16 88h68\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "kafka-shore": {
+    "skin": "cover-story-sea",
+    "kicker": "A SHORE, A STONE, A STRANGE ROAD",
+    "art": "<path d=\"M8 68c16-8 30-8 46 0s28 8 38 0v20H8Z\" fill=\"var(--story-accent)\"/><path d=\"M8 76c16-7 30-7 46 0s28 7 38 0\" fill=\"none\" stroke=\"var(--story-paper)\" stroke-width=\"2\"/><path d=\"M58 62c8-10 18-8 22 2-8 4-16 4-22-2Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.2\"/><circle cx=\"30\" cy=\"34\" r=\"10\" fill=\"var(--story-paper)\"/>"
   }
 };
+
 const coverStoryMatchers = [
   [/moon|night|star|dream|sleep/i, 'starless-sea'],
   [/sea|ocean|river|tide|sail|island/i, 'starless-sea'],
