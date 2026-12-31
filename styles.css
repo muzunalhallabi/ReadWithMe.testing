@@ -55,6 +55,8 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--paper); }
+.skip-link { position: absolute; left: 12px; top: -48px; z-index: 100; padding: 8px 12px; border-radius: 4px; color: #fffaf3; background: #74464a; font-size: 12px; font-weight: 700; text-decoration: none; }
+.skip-link:focus { top: 12px; }
 button, input { font: inherit; }
 button { cursor: pointer; }
 a { color: inherit; }
@@ -248,7 +250,8 @@ a { color: inherit; }
 .library { margin-top: 17px; padding: 22px 25px; }
 .library .section-title { margin-bottom: 15px; }
 .library label { display: grid; gap: 5px; color: #8f7d6c; font-size: 10px; }
-.library input { width: min(230px, 36vw); height: 37px; padding: 0 11px; border: 1px solid #dfd3c1; border-radius: 3px; outline-color: #aa7b5d; background: #fffdf9; font-size: 12px; }
+.library input:not([type="checkbox"]) { width: min(230px, 36vw); height: 37px; padding: 0 11px; border: 1px solid #dfd3c1; border-radius: 3px; outline-color: #aa7b5d; background: #fffdf9; font-size: 12px; }
+.library input[type="checkbox"], .admin-featured-toggle input, .taxonomy-featured-toggle input, .setting-toggle input { width: 14px; height: 14px; min-height: 14px; margin: 0; padding: 0; accent-color: #805047; }
 .library-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .library-list article { display: grid; gap: 5px; padding: 13px; border: 1px solid #eee3d5; border-radius: 3px; background: #fcf8f1; }
 .library-list b { font: 600 14px Georgia, serif; }
@@ -431,7 +434,7 @@ dialog #dialog-ok { padding: 10px 25px; border: 1px solid #74464a; color: #fff8e
   .dashboard-grid { grid-template-columns: 1fr; }
   .library { padding: 18px; }
   .library .section-title { align-items: flex-start; flex-direction: column; }
-  .library input { width: min(100%, 280px); }
+  .library input:not([type="checkbox"]) { width: min(100%, 280px); }
   .library-list { grid-template-columns: 1fr; }
 }
 @media (max-width: 390px) {

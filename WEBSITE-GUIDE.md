@@ -353,8 +353,11 @@ Suggested regression checks are:
 | --- | --- |
 | `index.html` | Page structure, login, Reader home, Admin dashboard, About section, footer, dialog, and inline book artwork |
 | `styles.css` | Brand tokens, book-wall art layout, login UI, Reader and Admin components, responsive rules, and accessibility focus styles |
-| `app.js` | Local state, catalog data, rendering, search, filters, shelf and collection actions, progress, sessions, journal, backups, authentication, dialogs, and catalog management |
+| `catalog-data.js` | Curated catalog, sample shelf, taxonomy, and illustrated cover artwork |
+| `book-details.js` | Longer book and author notes used by the details dialog |
+| `app.js` | Local state, rendering, search, filters, shelf and collection actions, progress, sessions, journal, backups, authentication, dialogs, and catalog management |
 | `serve.ps1` | Local loopback development server on port 4173 by default |
+| `serve.py` | Cross-platform local development server on port 4173 by default |
 | `README.md` | Short project overview, credentials, run instructions, and automation selector summary |
 | `testing-defects.md` | Resolved login regression history |
 | `testing-answer-guide.md` | Compact testing and automation guide |
@@ -364,6 +367,7 @@ Suggested regression checks are:
 
 - The application is a front-end demo, not production authentication.
 - Preview accounts and Admin permissions are hard-coded demo pairs. Readers can create local demo accounts in this browser, but no account is verified by a server.
+- A signed-in session lasts for the current browser tab and survives reload; it is still only a client-side demo check.
 - Data is browser-local and can disappear when storage is cleared.
 - Password recovery is not connected to email. Account creation saves a local demo account in this browser; it does not create an online identity.
 - There is no backend catalog, collaboration, or multi-device synchronization.
