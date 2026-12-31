@@ -91,7 +91,7 @@ After Admin sign-in, the site shows:
 - Add-book form.
 - A live Reader-style book preview before saving.
 - Edit and remove controls for every catalog record.
-- A reset control that restores the 51-book catalog and sample reader shelf.
+- A reset control that restores the 105-book catalog and sample reader shelf.
 
 Admin navigation links to Admin Home and Manage Books. The profile menu contains Log out; About Us and Contact remain in the shared footer.
 
@@ -103,7 +103,7 @@ About and Contact each have their own view. About explains the local demo, its c
 
 ### Discovery and catalog browsing
 
-The default catalog contains **51 books**. A reader can:
+The default catalog contains **105 books**. A reader can:
 
 1. Search by title, author, genre, mood, year, ISBN, or book-card text.
 2. Filter by one main genre from the fixed genre list.
@@ -113,7 +113,7 @@ The default catalog contains **51 books**. A reader can:
 6. Clear all discovery filters.
 7. Use pagination with eight books per page.
 8. Open a random matching title with **Surprise me**.
-9. See title-specific artwork throughout discovery, daily picks, suggestions, the saved shelf, registration, and Admin preview. All 51 catalog covers share one editorial jacket concept: portrait proportions, a left spine, consistent serif title and imprint placement, a centered illustration area, and an author line. The 12 books also shown on Login reuse those exact cover designs; the other 39 have distinct illustrations and coordinated individual colors. The Login wall keeps its original artwork.
+9. See title-specific artwork throughout discovery, daily picks, suggestions, the saved shelf, registration, and Admin preview. All 105 catalog covers share one editorial jacket concept: portrait proportions, a left spine, consistent serif title and imprint placement, a centered illustration area, and an author line. The 12 books also shown on Login reuse those exact cover designs; the other 93 have distinct illustrations and coordinated individual colors. The Login wall keeps its original artwork.
 
 The Reader home also shows a stable daily book, recent views, actual custom catalog additions, date-stable suggestions, and a reading-year snapshot with finished books, logged pages, streak, and goal progress.
 
@@ -182,11 +182,11 @@ The Admin home summarizes saved and finished books, popular moods, recent readin
 
 Deleting a book asks for confirmation. Confirming deletion removes it from the catalog, shelf, progress data, favorites, notes, collections, sessions, and recent views. Journal entries remain, but their link to the deleted book is cleared.
 
-**Reset demo catalog** restores all 51 curated records and the sample shelf, and clears custom books, favorites, notes, collections, goals, sessions, journal entries, saved passages, followed shelf files, recent views, and completion dates.
+**Reset demo catalog** restores all 105 curated records and the sample shelf, and clears custom books, favorites, notes, collections, goals, sessions, journal entries, saved passages, followed shelf files, recent views, and completion dates.
 
 ## 7. Default catalog
 
-The initial collection contains these 51 titles. The exact collection can change if an Admin edits it in the browser.
+The initial collection contains these 105 titles. The exact collection can change if an Admin edits it in the browser.
 
 | # | Title | Author | Main category | Reading mood |
 | --- | --- | --- | --- | --- |
@@ -241,6 +241,60 @@ The initial collection contains these 51 titles. The exact collection can change
 | 49 | I Capture the Castle | Dodie Smith | Classics | Witty and tender |
 | 50 | 84, Charing Cross Road | Helene Hanff | Literary Fiction | Warm and bookish |
 | 51 | Peter Pan | J. M. Barrie | Children’s Literature | Whimsical and adventurous |
+| 52 | The Mystery of the Enchanted Forest | Tariq Al-Bakri | Children’s Literature | Whimsical & Playful |
+| 53 | Winter Notes on Summer Impressions | Fyodor Dostoevsky | Classics | Thoughtful & Introspective |
+| 54 | Infinity in the Palm of Her Hand | Gioconda Belli | Literary Fiction | Mysterious & Dreamy |
+| 55 | A Necklace of Jewels | Jawahir Al-Qurashi | Poetry | Quiet & Reflective |
+| 56 | Autumn of the Pomegranate Tree | Mahmoud Maher | Historical Fiction | Bittersweet & Moving |
+| 57 | The Metamorphosis | Franz Kafka | Classics | Mysterious & Dreamy |
+| 58 | The Stranger | Albert Camus | Classics | Thoughtful & Introspective |
+| 59 | One Thousand and One Nights | Anonymous | Classics | Whimsical & Playful |
+| 60 | One, No One, and One Hundred Thousand | Luigi Pirandello | Classics | Thoughtful & Introspective |
+| 61 | Caligula | Albert Camus | Classics | Bittersweet & Moving |
+| 62 | Black Coffee | Agatha Christie | Mystery | Mysterious & Dreamy |
+| 63 | The Labours of Hercules | Agatha Christie | Mystery | Mysterious & Dreamy |
+| 64 | They Came to Baghdad | Agatha Christie | Mystery | Adventurous & Bold |
+| 65 | Parker Pyne Investigates | Agatha Christie | Mystery | Mysterious & Dreamy |
+| 66 | Arsène Lupin Intervenes | Maurice Leblanc | Mystery | Adventurous & Bold |
+| 67 | The Eight Strokes of the Clock | Maurice Leblanc | Mystery | Adventurous & Bold |
+| 68 | A Study in Scarlet | Arthur Conan Doyle | Mystery | Mysterious & Dreamy |
+| 69 | In the Presence of Crime | Khaled Al-Sulaili | Mystery | Mysterious & Dreamy |
+| 70 | Notes from Underground | Fyodor Dostoevsky | Classics | Thoughtful & Introspective |
+| 71 | The Art of Saying No | Damon Zahariades | Nonfiction | Thoughtful & Introspective |
+| 72 | The Art of War | Sun Tzu | Nonfiction | Thoughtful & Introspective |
+| 73 | Letters from the Ginza Shihodo Stationery Shop | Kenji Ueda | Contemporary Fiction | Hopeful & Tender |
+| 74 | The Nine Lives of a Bookshop Cat | Kentaro Utsugi | Fantasy | Cozy & Comforting |
+| 75 | Before I Knew I Loved You | Toshikazu Kawaguchi | Magical Realism | Hopeful & Tender |
+| 76 | Self-Portraits | Osamu Dazai | Literary Fiction | Thoughtful & Introspective |
+| 77 | No One Knows | Osamu Dazai | Literary Fiction | Bittersweet & Moving |
+| 78 | Justice with a Smile | Osamu Dazai | Literary Fiction | Thoughtful & Introspective |
+| 79 | Hot Chocolate on Thursday | Michiko Aoyama | Contemporary Fiction | Cozy & Comforting |
+| 80 | It’s Okay Not to Get Along with Everyone | Dancing Snail | Nonfiction | Hopeful & Tender |
+| 81 | The Healing Hippo of Hinode Park | Michiko Aoyama | Contemporary Fiction | Hopeful & Tender |
+| 82 | Diary of a Cat | Mayumi Nagano | Contemporary Fiction | Cozy & Comforting |
+| 83 | The Lantern of Lost Memories | Sanaka Hiiragi | Magical Realism | Bittersweet & Moving |
+| 84 | A Tear and a Smile | Kahlil Gibran | Poetry | Bittersweet & Moving |
+| 85 | An Apartment Called Freedom | Ghazi Algosaibi | Literary Fiction | Thoughtful & Introspective |
+| 86 | The Insulted and Injured | Fyodor Dostoevsky | Classics | Bittersweet & Moving |
+| 87 | Before We Forget Kindness | Toshikazu Kawaguchi | Magical Realism | Hopeful & Tender |
+| 88 | Tyll | Daniel Kehlmann | Historical Fiction | Adventurous & Bold |
+| 89 | Before Your Memory Fades | Toshikazu Kawaguchi | Magical Realism | Hopeful & Tender |
+| 90 | Before We Say Goodbye | Toshikazu Kawaguchi | Magical Realism | Bittersweet & Moving |
+| 91 | Journey to Tokyo | Sakunosuke Oda | Literary Fiction | Thoughtful & Introspective |
+| 92 | Goat Songs | Chuya Nakahara | Poetry | Mysterious & Dreamy |
+| 93 | The Haunting of Hill House | Shirley Jackson | Classics | Mysterious & Dreamy |
+| 94 | Granada | Radwa Ashour | Historical Fiction | Bittersweet & Moving |
+| 95 | The Tell-Tale Heart | Edgar Allan Poe | Classics | Mysterious & Dreamy |
+| 96 | The Death of Ivan Ilyich | Leo Tolstoy | Classics | Bittersweet & Moving |
+| 97 | The Complete Poems of Edgar Allan Poe | Edgar Allan Poe | Poetry | Mysterious & Dreamy |
+| 98 | The Idiot | Fyodor Dostoevsky | Classics | Bittersweet & Moving |
+| 99 | Crime and Punishment | Fyodor Dostoevsky | Classics | Thoughtful & Introspective |
+| 100 | Rashomon and Seventeen Other Stories | Ryunosuke Akutagawa | Classics | Mysterious & Dreamy |
+| 101 | 1984 | George Orwell | Classics | Mysterious & Dreamy |
+| 102 | Palace of Desire | Naguib Mahfouz | Literary Fiction | Bittersweet & Moving |
+| 103 | The Search | Naguib Mahfouz | Literary Fiction | Thoughtful & Introspective |
+| 104 | The Place-aux-Herbes Bookshop | Éric de Kermel | Contemporary Fiction | Cozy & Comforting |
+| 105 | Kafka on the Shore | Haruki Murakami | Magical Realism | Mysterious & Dreamy |
 
 The default sample shelf starts with Whispering Rooms and Before the Coffee Gets Cold as Currently reading, plus White Nights as Finished.
 
@@ -392,4 +446,4 @@ Suggested regression checks are:
 
 ## 16. Short project description you can reuse
 
-> Read With Me is a responsive front-end digital library that combines a calm editorial reading-room design with practical library management. Readers can discover, save, organize, track, and journal about books, while an Admin can manage a shared 51-book catalog. The application uses vanilla HTML, CSS, and JavaScript, stores demo state in browser localStorage, and includes stable selectors for browser automation and regression testing.
+> Read With Me is a responsive front-end digital library that combines a calm editorial reading-room design with practical library management. Readers can discover, save, organize, track, and journal about books, while an Admin can manage a shared 105-book catalog. The application uses vanilla HTML, CSS, and JavaScript, stores demo state in browser localStorage, and includes stable selectors for browser automation and regression testing.

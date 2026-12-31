@@ -44,8 +44,29 @@ A signed-in session is kept in `sessionStorage` for the current tab, so a reload
 - In **Reading room settings**, import a Goodreads CSV; export a JSON backup, Markdown, or a printable PDF; print blank journal pages; choose night mode; and opt into a quiet page reminder.
 - Collections marked shareable can be exported as a small JSON shelf file. A friend can share that file with you, and you can add it to your followed shelves. This local demonstration does not have live online following or cross-device sync.
 - As Admin, search and sort the catalog, add, edit, and remove books with confirmation; set books as Featured, Hidden, Coming Soon, or Available; choose a Book of the Day; and assign one standard genre plus one to three standard moods. The Admin home summarizes shelves, completions, moods, activity, and Reader accounts using data in this browser.
-- Use **Reset demo catalog** to restore the 51 curated books and sample shelf and clear demo reading records between runs.
+- Use **Reset demo catalog** to restore the 105 curated books and sample shelf and clear demo reading records between runs.
 - Check required fields, email and password validation, exact demo credentials, password visibility, Remember Me, sign-out, keyboard use, and responsive layouts.
+
+## Add a book with a cover
+
+Every catalog book uses the same jacket: a series line, the title, one illustration, and the author. The layout is shared, so covers line up on Home, Explore, the shelf, book details, Admin, and the login wall.
+
+1. Add the book to `seedBooks` or `expandedSeedBooks` in `catalog-data.js`. Give it a stable `id`, title, author, genre, moods, and description.
+2. Add a matching entry in `covers.js`, keyed by that same `id`:
+
+```js
+'new-book-id': {
+  kicker: 'A SHORT SERIES LINE',
+  palette: palettes.wheat,
+  art: '<path d="M24 80V40h52v40Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2"/>'
+}
+```
+
+3. Keep the illustration inside the `0 0 100 100` viewBox. Use `var(--ink)`, `var(--paper)`, `var(--accent)`, and `var(--shade)` so the drawing follows the palette. Available palettes are listed at the top of `covers.js`. Draw only objects, symbols, architecture, landscapes, celestial motifs, or abstract shapes. Do not draw faces, people, animals, or any other living being.
+4. If a book has no cover entry, the site builds one automatically from its genre and title. That fallback is what Admin-added books and Goodreads imports use, so a new title still matches the jacket system.
+5. Reload the page. Use **Reset demo catalog** if an older catalog is already stored in the browser.
+
+To put a book on the login wall, give one of the twelve wall buttons a `data-book-id` that matches the catalog id. The wall then draws the same jacket as the rest of the site.
 
 ## Browser data and demo limits
 
@@ -64,7 +85,8 @@ Important controls expose stable `data-testid` attributes, including `login-form
 ## Project files
 
 - `index.html` — Public Home, preserved Login, illustrated registration, Reader and Admin views, footer, and book form.
-- `catalog-data.js` — curated catalog, sample shelf, taxonomy, and illustrated cover artwork.
+- `catalog-data.js` — curated catalog, sample shelf, and taxonomy.
+- `covers.js` — illustrated jacket covers, shared layout, and the fallback used for newly added books.
 - `book-details.js` — longer book and author notes used by the details dialog.
 - `app.js` — demo login, local browser storage, rendering, and Reader/Admin behavior.
 - `styles.css` — shared literary design system and responsive Reader/Admin styles. The login-page design is kept, with larger decorative wall covers.

@@ -2133,3 +2133,65 @@ html.night-mode .shelf-arrange select { color: #e7ded1; background: #1a201f; bor
   .reader-year-stats { grid-template-columns: minmax(0, 1fr); }
   .shelf-arrange, .shelf-arrange label, .shelf-arrange select { width: 100%; }
 }
+
+/* Shared jacket grid: every cover uses the same kicker, title, art, and author bands. */
+.book.jacket {
+  container-type: inline-size;
+  display: grid;
+  grid-template-rows: 15% 27% minmax(0, 1fr) 10%;
+  align-content: stretch;
+  gap: 1.5%;
+  padding: 10px 9px 8px 12px;
+  color: var(--text);
+  background: var(--cover);
+  text-align: left;
+  box-shadow: 2px 4px 5px #422c1d33, 8px 12px 18px #422c1d28, inset 5px 0 0 #ffffff2e, inset 6px 0 8px #00000014;
+  border-left: 0;
+}
+.book.jacket::before {
+  opacity: .9;
+  background:
+    linear-gradient(107deg, #fff3, transparent 22%, transparent 76%, #0002),
+    radial-gradient(#5a463314 .55px, transparent .7px);
+  background-size: auto, 3px 3px;
+}
+.book.jacket::after {
+  position: absolute; inset: 0; content: ""; pointer-events: none;
+  background: linear-gradient(90deg, #00000018, transparent 9%);
+}
+.book.jacket > em,
+.book.jacket > strong,
+.book.jacket > small { position: relative; z-index: 1; margin: 0; }
+.book.jacket > em {
+  display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  align-self: start;
+  font-size: 5.3cqw; font-style: normal; font-weight: 800; letter-spacing: .14em; line-height: 1.25;
+  text-transform: uppercase;
+}
+.book.jacket > strong {
+  display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+  align-self: start; margin-top: 0; padding-top: 0.4cqw;
+  font: 700 11.2cqw/1.02 var(--font-serif); letter-spacing: -.035em;
+}
+.book.jacket .art {
+  position: relative; inset: auto; z-index: 0;
+  width: 100%; height: 100%; min-height: 0;
+  opacity: 1; overflow: hidden;
+}
+.book.jacket > small {
+  align-self: end; overflow: hidden;
+  font-size: 5cqw; font-weight: 800; letter-spacing: .12em; line-height: 1.15;
+  text-align: center; text-overflow: ellipsis; white-space: nowrap; text-transform: uppercase;
+}
+.book-group .book.jacket:hover,
+.book-group .book.jacket:focus-visible { transform: translateY(calc(var(--row-offset) - 9px)) rotate(0) scale(1.055); }
+.dialog-cover-row { display: flex; align-items: flex-start; gap: 16px; }
+.dialog-cover-row .dialog-cover { width: 108px; flex: 0 0 108px; }
+.dialog-cover-row > div { min-width: 0; }
+.admin-book-title-cell { display: flex; align-items: center; gap: 10px; }
+.admin-book-title-cell .admin-cover { width: 42px; flex: 0 0 42px; padding: 4px 3px 3px 5px; }
+.admin-book-title-cell > div { min-width: 0; display: grid; gap: 3px; }
+@media (max-width: 680px) {
+  .dialog-cover-row { gap: 12px; }
+  .dialog-cover-row .dialog-cover { width: 84px; flex-basis: 84px; }
+}
