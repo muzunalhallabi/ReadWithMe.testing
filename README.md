@@ -49,24 +49,22 @@ A signed-in session is kept in `sessionStorage` for the current tab, so a reload
 
 ## Add a book with a cover
 
-Every catalog book uses the same jacket: a series line, the title, one illustration, and the author. The layout is shared, so covers line up on Home, Explore, the shelf, book details, Admin, and the login wall.
+Catalog jackets use the original reading-room cover: a short kicker, a left-aligned title, one small illustration, and the author. The twelve Login books reuse the jackets drawn on the login wall.
 
-1. Add the book to `seedBooks` or `expandedSeedBooks` in `catalog-data.js`. Give it a stable `id`, title, author, genre, moods, and description.
-2. Add a matching entry in `covers.js`, keyed by that same `id`:
+1. Add the book to `seedBooks` in `catalog-data.js`. Give it a stable `id`, title, author, genre, moods, and description.
+2. Add a matching entry in `catalogStoryCovers` in the same file, keyed by that `id`:
 
 ```js
-'new-book-id': {
-  kicker: 'A SHORT SERIES LINE',
-  palette: palettes.wheat,
-  art: '<path d="M24 80V40h52v40Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2"/>'
+"new-book-id": {
+  "skin": "cover-story-wheat",
+  "kicker": "A SHORT SERIES LINE",
+  "art": "<path d=\"M24 80V40h52v40Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/>"
 }
 ```
 
-3. Keep the illustration inside the `0 0 100 100` viewBox. Use `var(--ink)`, `var(--paper)`, `var(--accent)`, and `var(--shade)` so the drawing follows the palette. Available palettes are listed at the top of `covers.js`. Draw only objects, symbols, architecture, landscapes, celestial motifs, or abstract shapes. Do not draw faces, people, animals, or any other living being.
-4. If a book has no cover entry, the site builds one automatically from its genre and title. That fallback is what Admin-added books and Goodreads imports use, so a new title still matches the jacket system.
+3. Keep the illustration inside the `0 0 100 100` viewBox. Use `var(--story-ink)`, `var(--story-paper)`, and `var(--story-accent)`. Draw only objects, symbols, architecture, landscapes, celestial motifs, or abstract shapes. Do not draw faces, people, animals, or any other living being.
+4. If a book has no cover entry, the site picks a story cover from the title, or shows the title initial.
 5. Reload the page. Use **Reset demo catalog** if an older catalog is already stored in the browser.
-
-To put a book on the login wall, give one of the twelve wall buttons a `data-book-id` that matches the catalog id. The wall then draws the same jacket as the rest of the site.
 
 ## Browser data and demo limits
 
@@ -86,7 +84,6 @@ Important controls expose stable `data-testid` attributes, including `login-form
 
 - `index.html` — Public Home, preserved Login, illustrated registration, Reader and Admin views, footer, and book form.
 - `catalog-data.js` — curated catalog, sample shelf, and taxonomy.
-- `covers.js` — illustrated jacket covers, shared layout, and the fallback used for newly added books.
 - `book-details.js` — longer book and author notes used by the details dialog.
 - `app.js` — demo login, local browser storage, rendering, and Reader/Admin behavior.
 - `styles.css` — shared literary design system and responsive Reader/Admin styles. The login-page design is kept, with larger decorative wall covers.

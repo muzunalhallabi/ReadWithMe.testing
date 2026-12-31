@@ -113,7 +113,7 @@ The default catalog contains **105 books**. A reader can:
 6. Clear all discovery filters.
 7. Use pagination with eight books per page.
 8. Open a random matching title with **Surprise me**.
-9. See title-specific artwork throughout discovery, daily picks, suggestions, the saved shelf, registration, and Admin preview. All 105 catalog covers share one editorial jacket concept: portrait proportions, a left spine, consistent serif title and imprint placement, a centered illustration area, and an author line. The 12 books also shown on Login reuse those exact cover designs; the other 93 have distinct illustrations and coordinated individual colors. The Login wall keeps its original artwork.
+9. See title-specific artwork throughout discovery, daily picks, suggestions, the saved shelf, registration, and Admin preview. Catalog covers use the original jacket: a left-aligned kicker and title, a small illustration, and an author line. The 12 books also shown on Login reuse those exact cover designs.
 
 The Reader home also shows a stable daily book, recent views, actual custom catalog additions, date-stable suggestions, and a reading-year snapshot with finished books, logged pages, streak, and goal progress.
 
@@ -334,7 +334,7 @@ There are twelve original covers built with HTML, CSS, and inline SVG rather tha
 11. Schoolgirl
 12. When the Moon Sleeps
 
-The catalog covers have 2:3 portrait proportions, a left spine, soft physical shadows, a subtle paper texture, and a shared centered illustration area. Each book has an illustration tied to its title or story, with a coordinated muted jacket color. Cards lift gently on hover or keyboard focus, while the original Login wall artwork remains unchanged and separate from the catalog cover system.
+The catalog covers keep the original jacket proportions, left-aligned title, and small story illustration. The Login wall uses those same original jackets, drawn larger so they stay clear of the login card.
 
 ### Reader and Admin design
 
