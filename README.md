@@ -2,22 +2,32 @@
 
 Read With Me is a local digital-library demonstration with an editorial reading-room design. It opens on a welcoming Home page, with separate Explore and Log in pages and About Us and Contact links in the shared footer. Readers can keep a shelf, log reading sessions, save passages, write private journal pages, and browse a personal reading timeline. Collections can be arranged, themed, and shared as a small file when the reader chooses. Reading data stays in this browser unless the Reader exports it.
 
+The published site is a static GitHub Pages app: [https://muzunalhallabi.github.io/ReadWithMe.testing/](https://muzunalhallabi.github.io/ReadWithMe.testing/). No build step is required.
+
 ## Run locally
 
-Start the built-in local server from this folder for a stable browser origin and automation URL:
+On Windows, start the PowerShell loopback server:
 
 ```powershell
 powershell -NoProfile -File .\serve.ps1
 ```
 
-Then open <http://127.0.0.1:4173>. Press **Ctrl+C** in the server window to stop it. The server uses only PowerShell and listens on this computer's loopback address.
+On macOS or Linux:
+
+```bash
+python3 serve.py
+```
+
+Then open <http://127.0.0.1:4173>. Press **Ctrl+C** in the server window to stop it. Both servers listen on this computer's loopback address.
 
 ## Demo accounts
 
 - Reader: `reader@readwithme.com` / `chapterone`
 - Admin: `admin@readwithme.test` / `libraryadmin`
 
-These are the seeded preview accounts. Visitors can also create Reader accounts stored in this browser. The front-end login is for local practice and is not production authentication.
+These are the seeded preview accounts. Visitors can also create Reader accounts stored in this browser. The front-end login is for local practice and is not production authentication. Anyone who can open the page source can see the preview passwords, and Admin access is enforced only in the browser.
+
+A signed-in session is kept in `sessionStorage` for the current tab, so a reload stays in the reading room or Admin dashboard until Log out. Closing the tab ends that session.
 
 ## Try the system
 
@@ -28,9 +38,9 @@ These are the seeded preview accounts. Visitors can also create Reader accounts 
 - Open any book’s details to save a private one-to-five-star rating and review note. Review cards are collected in **My Library → My reviews**.
 - If Explore search has no match, a signed-in Reader can save a title suggestion. The Admin can approve, reject, convert it to a book, or remove it in **Manage Books → Titles to consider**. This queue is stored in the same browser and does not contact a real library.
 - In **My Library → Reading progress**, set an optional yearly or seasonal intention, update percentage or last-page progress, and log or remove reading sessions. The calendar and weekly/monthly summaries reflect only activity you record.
-- In **Reading Journal**, create, edit, and delete dated reflections, saved lines, and book-linked entries. Optional prompts are available when you want a place to begin.
+- In **Reading Journal**, create, edit, and delete dated reflections, saved lines, and optional book-linked entries. Optional prompts are available when you want a place to begin.
 - **Quotes** gathers saved passages and journal lines, with book, collection, and text filters. **Timeline** combines finished books and journal entries, with year and mood filters and an annual reflection.
-- On **Home** and **Explore**, recommendations consider your saved shelf, ratings, moods, season, and time of day. Surprise Me from To-Read chooses only from your Want to read shelf.
+- On **Home** and **Explore**, recommendations consider your saved shelf, ratings, moods, season, and time of day. **Surprise me** from Explore chooses from your Want to read shelf when that shelf has titles.
 - In **Reading room settings**, import a Goodreads CSV; export a JSON backup, Markdown, or a printable PDF; print blank journal pages; choose night mode; and opt into a quiet page reminder.
 - Collections marked shareable can be exported as a small JSON shelf file. A friend can share that file with you, and you can add it to your followed shelves. This local demonstration does not have live online following or cross-device sync.
 - As Admin, search and sort the catalog, add, edit, and remove books with confirmation; set books as Featured, Hidden, Coming Soon, or Available; choose a Book of the Day; and assign one standard genre plus one to three standard moods. The Admin home summarizes shelves, completions, moods, activity, and Reader accounts using data in this browser.
@@ -39,9 +49,13 @@ These are the seeded preview accounts. Visitors can also create Reader accounts 
 
 ## Browser data and demo limits
 
-The app uses versioned `localStorage` keys for the catalog, locally created demo accounts, and reading data. It has no backend database, external authentication, or cross-device synchronization. Account passwords are salted and hashed in this browser, but the front-end account and Admin checks are still a local demonstration, not production security. Clearing site data removes the local records. The Privacy Policy and Terms dialogs describe these limits.
+The app uses versioned `localStorage` keys for the catalog, locally created demo accounts, and reading data. A signed-in preview session is stored in `sessionStorage`. It has no backend database, external authentication, or cross-device synchronization. Account passwords are salted and hashed in this browser, but the front-end account and Admin checks are still a local demonstration, not production security. Clearing site data removes the local records. The Privacy Policy and Terms dialogs describe these limits.
+
+The first visit seeds a sample shelf: Whispering Rooms and Before the Coffee Gets Cold as Currently reading, and White Nights as Finished. **Reset my reading data** clears personal records without restoring that sample shelf. **Reset demo catalog** restores the sample shelf.
 
 The Reader backup includes the shelf, progress, favorites, notes, status notes, ratings and reviews, title suggestions, collections, reading intentions, reading sessions, journal, passages, recent views, completion dates, and preferences. It does not include credentials or the shared catalog. References to books missing from the current catalog are skipped during restore.
+
+User-entered titles, notes, journal pages, and imported shelf files are rendered as text. Print and PDF views escape HTML. This still is not a substitute for a server-side security model.
 
 ## Automation-friendly selectors
 
@@ -50,9 +64,11 @@ Important controls expose stable `data-testid` attributes, including `login-form
 ## Project files
 
 - `index.html` — Public Home, preserved Login, illustrated registration, Reader and Admin views, footer, and book form.
-- `app.js` — demo login, local browser storage, book catalog, saved shelf, and rendering.
+- `catalog-data.js` — curated catalog, sample shelf, taxonomy, and illustrated cover artwork.
+- `book-details.js` — longer book and author notes used by the details dialog.
+- `app.js` — demo login, local browser storage, rendering, and Reader/Admin behavior.
 - `styles.css` — shared literary design system and responsive Reader/Admin styles. The existing login-page design is preserved.
-- `serve.ps1` — dependency-free local server for browser and automation runs.
+- `serve.ps1` / `serve.py` — dependency-free local servers for browser and automation runs.
 - `testing-defects.md` — the historical list of login defects that have been corrected.
 - `testing-answer-guide.md` — suggested end-to-end Reader, Admin, and login regression flows.
 - `testing-feature-coverage.md` — focused checks for the new Reader features and browser behavior.
