@@ -37,7 +37,23 @@ const expandedSeedBooks = [
   { id: 'wind-willows', title: 'The Wind in the Willows', author: 'Kenneth Grahame', category: 'Classics', categories: ['fiction', 'classics', 'animals'], mood: 'Cozy and playful', year: '1908', description: 'Mole, Rat, and their friends find comfort and mischief along the riverbank.' },
   { id: 'call-of-wild', title: 'The Call of the Wild', author: 'Jack London', category: 'Adventure', categories: ['fiction', 'adventure', 'classics'], mood: 'Wild and stirring', year: '1903', description: 'Buck journeys from a comfortable home into the untamed Yukon wilderness.' },
   { id: 'room-with-view', title: 'A Room with a View', author: 'E. M. Forster', category: 'Classics', categories: ['fiction', 'classics', 'romance'], mood: 'Sunlit and reflective', year: '1908', description: 'A journey through Italy and England gives Lucy Honeychurch a chance to choose her own life.' },
-  { id: 'railway-children', title: 'The Railway Children', author: 'E. Nesbit', category: 'Classics', categories: ['fiction', 'classics', 'family'], mood: 'Kind and adventurous', year: '1906', description: 'Three siblings build a new life near the railway and meet neighbors who change their world.' }
+  { id: 'railway-children', title: 'The Railway Children', author: 'E. Nesbit', category: 'Classics', categories: ['fiction', 'classics', 'family'], mood: 'Kind and adventurous', year: '1906', description: 'Three siblings build a new life near the railway and meet neighbors who change their world.' },
+  { id: 'kitchen', title: 'Kitchen', author: 'Banana Yoshimoto', category: 'Contemporary Fiction', categories: ['fiction', 'contemporary'], mood: 'Quiet and tender', year: '1988', pages: '152', isbn: '9780802150870', description: 'A young woman finds shelter, grief, and a new kind of family in a friend’s kitchen.' },
+  { id: 'guest-cat', title: 'The Guest Cat', author: 'Takashi Hiraide', category: 'Literary Fiction', categories: ['fiction', 'literary'], mood: 'Quiet and reflective', year: '2001', pages: '144', isbn: '9780811223667', description: 'A visiting cat draws a couple back toward the small wonders of their rented house and garden.' },
+  { id: 'convenience-store-woman', title: 'Convenience Store Woman', author: 'Sayaka Murata', category: 'Literary Fiction', categories: ['fiction', 'literary', 'contemporary'], mood: 'Wry and observant', year: '2016', pages: '163', isbn: '9780802128251', description: 'A convenience-store worker finds order and belonging in a world that keeps asking her to change.' },
+  { id: 'housekeeper-professor', title: 'The Housekeeper and the Professor', author: 'Yoko Ogawa', category: 'Literary Fiction', categories: ['fiction', 'literary'], mood: 'Gentle and thoughtful', year: '2003', pages: '180', isbn: '9780312427801', description: 'A housekeeper, her young son, and a professor who remembers only eighty minutes discover a quiet friendship through numbers and baseball.' },
+  { id: 'travelling-cat', title: 'The Travelling Cat Chronicles', author: 'Hiro Arikawa', category: 'Contemporary Fiction', categories: ['fiction', 'contemporary'], mood: 'Tender and hopeful', year: '2012', pages: '288', isbn: '9780857524195', description: 'A man and his loyal cat take a journey across Japan to visit the people who shaped his life.' },
+  { id: 'morisaki-bookshop', title: 'Days at the Morisaki Bookshop', author: 'Satoshi Yagisawa', category: 'Contemporary Fiction', categories: ['fiction', 'contemporary'], mood: 'Cozy and comforting', year: '2010', pages: '160', isbn: '9780063418340', description: 'A young woman takes refuge in her uncle’s secondhand bookshop and slowly finds her way back to herself.' },
+  { id: 'library-answer', title: 'What You Are Looking For Is in the Library', author: 'Michiko Aoyama', category: 'Contemporary Fiction', categories: ['fiction', 'contemporary'], mood: 'Hopeful and kind', year: '2020', pages: '304', isbn: '9780593688336', description: 'Five visitors ask a Tokyo librarian for help and leave with unexpected books and a clearer sense of what they need.' },
+  { id: 'cat-saved-books', title: 'The Cat Who Saved Books', author: 'Sosuke Natsukawa', category: 'Fantasy', categories: ['fiction', 'fantasy', 'magical-realism'], mood: 'Whimsical and thoughtful', year: '2017', pages: '224', isbn: '9781529044154', description: 'A reclusive boy and a talking cat set out to rescue books that have been mistreated or forgotten.' },
+  { id: 'jane-eyre', title: 'Jane Eyre', author: 'Charlotte Brontë', category: 'Classics', categories: ['fiction', 'classics', 'romance'], mood: 'Passionate and resilient', year: '1847', pages: '532', isbn: '9780141441146', description: 'An orphaned governess claims her independence and love on her own terms.' },
+  { id: 'emma', title: 'Emma', author: 'Jane Austen', category: 'Classics', categories: ['fiction', 'classics', 'romance'], mood: 'Witty and warm', year: '1815', pages: '474', isbn: '9780141439587', description: 'A clever young woman meddles in village matches and slowly learns to see herself more clearly.' },
+  { id: 'christmas-carol', title: 'A Christmas Carol', author: 'Charles Dickens', category: 'Classics', categories: ['fiction', 'classics'], mood: 'Hopeful and moving', year: '1843', pages: '96', isbn: '9780141324524', description: 'A miserly man is visited by three spirits and offered a chance to change before Christmas morning.' },
+  { id: 'heidi', title: 'Heidi', author: 'Johanna Spyri', category: 'Children’s Literature', categories: ['fiction', 'classics', 'family'], mood: 'Bright and comforting', year: '1881', pages: '352', isbn: '9780141322520', description: 'A girl sent to live with her grandfather in the Alps brings warmth to everyone around her.' },
+  { id: 'enchanted-april', title: 'The Enchanted April', author: 'Elizabeth von Arnim', category: 'Classics', categories: ['fiction', 'classics'], mood: 'Sunlit and restorative', year: '1922', pages: '288', isbn: '9780141182582', description: 'Four women rent an Italian castle for April and find rest, friendship, and a gentler way of living.' },
+  { id: 'i-capture-castle', title: 'I Capture the Castle', author: 'Dodie Smith', category: 'Classics', categories: ['fiction', 'classics', 'coming-of-age'], mood: 'Witty and tender', year: '1948', pages: '343', isbn: '9780312316167', description: 'A girl records her family’s eccentric life in a crumbling castle as first love and change arrive.' },
+  { id: 'charing-cross', title: '84, Charing Cross Road', author: 'Helene Hanff', category: 'Literary Fiction', categories: ['fiction', 'literary'], mood: 'Warm and bookish', year: '1970', pages: '97', isbn: '9780140143508', description: 'A New York writer and a London bookseller build a lasting friendship through letters about books.' },
+  { id: 'peter-pan', title: 'Peter Pan', author: 'J. M. Barrie', category: 'Children’s Literature', categories: ['fiction', 'fantasy', 'classics'], mood: 'Whimsical and adventurous', year: '1911', pages: '192', isbn: '9780141322575', description: 'Wendy and her brothers fly to Neverland with a boy who refuses to grow up.' }
 ];
 seedBooks.push(...expandedSeedBooks);
 const seedShelf = {
@@ -66,6 +82,8 @@ const MAIN_GENRE_OVERRIDES = {
   'anne-green-gables': 'Children’s Literature',
   'little-prince': 'Children’s Literature',
   'railway-children': 'Children’s Literature',
+  'heidi': 'Children’s Literature',
+  'peter-pan': 'Children’s Literature',
   'secret-garden': 'Children’s Literature',
   'wind-willows': 'Children’s Literature',
   'wizard-of-oz': 'Children’s Literature',
@@ -269,6 +287,86 @@ const catalogStoryCovers = {
     "skin": "cover-story-stupid",
     "kicker": "LITTLE BLACK CLASSICS",
     "art": "<path d=\"M18 30h64v57H18Z\" fill=\"var(--story-paper)\"/><path d=\"m27 76 13-29 14 13 17-22 8 38Z\" fill=\"var(--story-ink)\"/><path d=\"m38 40 11 16m15-20L49 54\" stroke=\"var(--story-accent)\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"70\" cy=\"75\" r=\"5\" fill=\"var(--story-accent)\"/><path d=\"M23 91h54\" stroke=\"var(--story-paper)\" stroke-width=\"2\"/>"
+  },
+  "kitchen": {
+    "skin": "cover-story-coral",
+    "kicker": "A KITCHEN AFTER MIDNIGHT",
+    "art": "<path d=\"M18 86V38h64v48Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M28 48h20v16H28Zm24 0h20v16H52Z\" fill=\"var(--story-panel)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M32 78h36v8H32Z\" fill=\"var(--story-accent)\"/><path d=\"M40 70c0-8 20-8 20 0\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M22 90h56\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "guest-cat": {
+    "skin": "cover-story-sea",
+    "kicker": "A CAT WHO CAME TO STAY",
+    "art": "<path d=\"M22 84V40h56v44Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M30 48h40v22H30Z\" fill=\"var(--story-panel)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M38 78c4-10 8-14 12-14s8 4 12 14\" fill=\"var(--story-accent)\"/><path d=\"M44 64c0-6 4-10 6-10s6 4 6 10\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M46 58h2m6 0h2\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M18 88h64\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "convenience-store-woman": {
+    "skin": "cover-story-wheat",
+    "kicker": "A SMALL SHOP, A STEADY LIFE",
+    "art": "<path d=\"M16 86V42h68v44Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M16 42h68v12H16Z\" fill=\"var(--story-accent)\"/><path d=\"M28 62h16v16H28Zm28 0h16v16H56Z\" fill=\"var(--story-panel)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M44 70h12v16H44Z\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M20 90h60\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "housekeeper-professor": {
+    "skin": "cover-story-blue",
+    "kicker": "NUMBERS, BASEBALL, EIGHTY MINUTES",
+    "art": "<rect x=\"18\" y=\"24\" width=\"64\" height=\"48\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M28 38h18m-18 10h28m-28 10h14\" stroke=\"var(--story-accent)\" stroke-width=\"2.5\"/><circle cx=\"68\" cy=\"58\" r=\"8\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M22 82h56M30 82v8m40-8v8\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/>"
+  },
+  "travelling-cat": {
+    "skin": "cover-story-forest",
+    "kicker": "A JOURNEY WITH A LOYAL CAT",
+    "art": "<path d=\"M14 78h72\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M22 70h40l8-16h16v16\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"34\" cy=\"74\" r=\"6\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><circle cx=\"70\" cy=\"74\" r=\"6\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M48 54c3-8 8-10 12-6 2-6 10-4 10 2 4 0 6 6 2 10H46c-4-4-2-8 2-6Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/>"
+  },
+  "morisaki-bookshop": {
+    "skin": "cover-story-plum",
+    "kicker": "A SECONDHAND SHOP AND A FRESH START",
+    "art": "<path d=\"M20 86V40h60v46Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M28 50h12v28H28Zm16 0h12v28H44Zm16 0h12v28H60Z\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M24 44h52\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M18 90h64\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "library-answer": {
+    "skin": "cover-story-wheat",
+    "kicker": "A LIBRARIAN, A QUESTION, A BOOK",
+    "art": "<path d=\"M18 84V30h18v54m8 0V22h18v62m8 0V34h16v50\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M22 40h10m-10 8h10m16-16h10m-10 8h10m16-6h8m-8 8h8\" stroke=\"var(--story-accent)\" stroke-width=\"2\"/><circle cx=\"74\" cy=\"28\" r=\"8\" fill=\"var(--story-accent)\"/><path d=\"M14 88h72\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "cat-saved-books": {
+    "skin": "cover-story-rose",
+    "kicker": "A CAT, A BOY, A RESCUE OF BOOKS",
+    "art": "<path d=\"M22 80V48h28v32Zm30 0V40h26v40Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M28 56h16m-16 8h16m22-16h14m-14 8h14\" stroke=\"var(--story-accent)\" stroke-width=\"2\"/><path d=\"M58 78c3-9 8-12 12-12s8 4 10 12\" fill=\"var(--story-accent)\"/><path d=\"M64 66c0-5 3-8 6-8s6 3 6 8\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.2\"/><path d=\"M16 86h68\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "jane-eyre": {
+    "skin": "cover-story-blue",
+    "kicker": "A GOVERNESS AND A LOCKED ROOM",
+    "art": "<path d=\"M24 84V36h52v48Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M34 46h32v22H34Z\" fill=\"var(--story-panel)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M50 46v22M34 57h32\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M46 78h8v6h-8Z\" fill=\"var(--story-accent)\"/><path d=\"M20 88h60\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "emma": {
+    "skin": "cover-story-rose",
+    "kicker": "A VILLAGE OF MATCHES AND MISCHIEF",
+    "art": "<path d=\"M18 86h64\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M28 78V50l22-16 22 16v28Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M42 78V62h16v16\" fill=\"var(--story-accent)\"/><path d=\"M36 56h8v8h-8Zm20 0h8v8h-8Z\" fill=\"var(--story-panel)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M22 70c6-8 10-8 14 0m28 0c6-8 10-8 14 0\" fill=\"none\" stroke=\"var(--story-accent)\" stroke-width=\"2.5\"/>"
+  },
+  "christmas-carol": {
+    "skin": "cover-story-forest",
+    "kicker": "THREE SPIRITS AND A SECOND CHANCE",
+    "art": "<path d=\"M46 28h8v18h-8Z\" fill=\"var(--story-accent)\"/><path d=\"M40 46h20l-4 28H44Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><circle cx=\"50\" cy=\"58\" r=\"6\" fill=\"var(--story-accent)\"/><path d=\"M28 82c8-10 16-10 22 0 6-10 14-10 22 0\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M22 88h56\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "heidi": {
+    "skin": "cover-story-sea",
+    "kicker": "A GIRL, A GRANDFATHER, THE ALPS",
+    "art": "<path d=\"m8 78 24-36 16 20 18-32 26 48Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M58 70V54l12-8 12 8v16Z\" fill=\"var(--story-accent)\" stroke=\"var(--story-ink)\" stroke-width=\"2.2\"/><path d=\"M16 86h68\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "enchanted-april": {
+    "skin": "cover-story-coral",
+    "kicker": "A CASTLE, A MONTH, A SOFTER LIFE",
+    "art": "<path d=\"M18 86h64\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M26 78V42h48v36Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M34 50h12v12H34Zm20 0h12v12H54Z\" fill=\"var(--story-panel)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M44 78V64h12v14\" fill=\"var(--story-accent)\"/><path d=\"M22 42c8-10 16-8 20 0m16 0c6-10 16-10 22 0\" fill=\"none\" stroke=\"var(--story-accent)\" stroke-width=\"2.5\"/>"
+  },
+  "i-capture-castle": {
+    "skin": "cover-story-wheat",
+    "kicker": "A JOURNAL FROM A CRUMBLING CASTLE",
+    "art": "<path d=\"M22 84V40h16v44m24 0V28h16v56m-40 0h40\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M28 48h6v8h-6Zm34-12h6v8h-6Z\" fill=\"var(--story-accent)\"/><path d=\"M42 84V62h16v22\" fill=\"none\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M16 88h68\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "charing-cross": {
+    "skin": "cover-story-paper",
+    "kicker": "LETTERS BETWEEN TWO BOOK LOVERS",
+    "art": "<path d=\"M18 78h40v10H18Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"2.5\"/><path d=\"M24 40h28v38H24Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M30 50h16m-16 8h16m-16 8h10\" stroke=\"var(--story-accent)\" stroke-width=\"2\"/><path d=\"M58 48h24v22H58Zm0 0 12 10 12-10\" fill=\"var(--story-panel)\" stroke=\"var(--story-ink)\" stroke-width=\"2.2\"/><path d=\"M16 90h68\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
+  },
+  "peter-pan": {
+    "skin": "cover-story-blue",
+    "kicker": "A WINDOW OPEN TO NEVERLAND",
+    "art": "<path d=\"M24 84V40h52v44Z\" fill=\"var(--story-paper)\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/><path d=\"M34 50h32v22H34Z\" fill=\"var(--story-panel)\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"M50 50v22M34 61h32\" stroke=\"var(--story-ink)\" stroke-width=\"2\"/><path d=\"m68 28 3 7 7 1-6 4 2 7-6-4-6 4 2-7-6-4 7-1Z\" fill=\"var(--story-accent)\"/><path d=\"M18 88h64\" stroke=\"var(--story-ink)\" stroke-width=\"3\"/>"
   }
 };
 const coverStoryMatchers = [
@@ -316,7 +414,23 @@ const bookCharacters = {
   'wind-willows': ['Mole', 'Rat', 'Toad', 'Badger'],
   'call-of-wild': ['Buck', 'John Thornton', 'Spitz'],
   'room-with-view': ['Lucy Honeychurch', 'George Emerson', 'Charlotte Bartlett', 'Cecil Vyse'],
-  'railway-children': ['Roberta', 'Peter', 'Phyllis', 'Mother']
+  'railway-children': ['Roberta', 'Peter', 'Phyllis', 'Mother'],
+  kitchen: ['Mikage Sakurai', 'Yuichi Tanabe', 'Eriko'],
+  'guest-cat': ['The narrator', 'Chibi'],
+  'convenience-store-woman': ['Keiko Furukura', 'Shihara'],
+  'housekeeper-professor': ['The housekeeper', 'Root', 'The Professor'],
+  'travelling-cat': ['Satoru', 'Nana'],
+  'morisaki-bookshop': ['Takako', 'Satoru'],
+  'library-answer': ['Sayuri Komachi', 'Tomoka'],
+  'cat-saved-books': ['Rintaro Natsuki', 'The cat'],
+  'jane-eyre': ['Jane Eyre', 'Edward Rochester', 'Mrs Fairfax'],
+  emma: ['Emma Woodhouse', 'Mr Knightley', 'Harriet Smith'],
+  'christmas-carol': ['Ebenezer Scrooge', 'Bob Cratchit', 'Tiny Tim'],
+  heidi: ['Heidi', 'Grandfather', 'Peter'],
+  'enchanted-april': ['Lotty Wilkins', 'Rose Arbuthnot', 'Mrs Fisher', 'Lady Caroline'],
+  'i-capture-castle': ['Cassandra Mortmain', 'Rose Mortmain', 'Topaz'],
+  'charing-cross': ['Helene Hanff', 'Frank Doel'],
+  'peter-pan': ['Peter Pan', 'Wendy Darling', 'Captain Hook', 'Tinker Bell']
 };
 
 

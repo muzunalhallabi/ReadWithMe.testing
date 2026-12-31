@@ -34,7 +34,7 @@ A signed-in session is kept in `sessionStorage` for the current tab, so a reload
 - As Reader, search catalog details plus your private shelf notes, journal pages, reviews, and saved passages; filter by one standardized genre and up to five moods, choose whether mood matches use OR or AND, sort and paginate (eight books per page), and save, favorite, or inspect books. Home includes Continue Reading, recently finished, Featured picks, Book of the Day, and recommendations.
 - Use the Reader navigation to move between Home, Explore, My Library, Journal, Quotes, and Timeline. The session-clock button beside Favorites opens a separate page for logging sessions and reviewing recent ones. My Library has **My shelf**, **Reading progress**, and **My reviews** tabs. Settings and Log out are in the profile menu at the right; About Us and Contact are in the shared footer.
 - Visitors can browse Explore and open book details without signing in; shelf and favorite actions appear only after Reader sign-in. About and Contact are public pages. The Home page and header have a dedicated Log in action. **Create an account** opens an illustrated registration page, stores a local demo account in this browser, and opens a Reader room.
-- In **My Library**, use Want to read, Currently reading, Finished, and Abandoned statuses; add private status notes; search your shelf; and create, rename, theme, reorder, or mark collections shareable.
+- In **My Library**, use Want to read, Currently reading, Finished, and Abandoned statuses; add private status notes; search, filter, and sort your shelf; and create, rename, theme, reorder, or mark collections shareable. Reader Home also shows this year’s finished books, logged pages, reading streak, and goal progress.
 - Open any book’s details to save a private one-to-five-star rating and review note. Review cards are collected in **My Library → My reviews**.
 - If Explore search has no match, a signed-in Reader can save a title suggestion. The Admin can approve, reject, convert it to a book, or remove it in **Manage Books → Titles to consider**. This queue is stored in the same browser and does not contact a real library.
 - In **My Library → Reading progress**, set an optional yearly or seasonal intention, update percentage or last-page progress, and log or remove reading sessions. The calendar and weekly/monthly summaries reflect only activity you record.
@@ -44,7 +44,7 @@ A signed-in session is kept in `sessionStorage` for the current tab, so a reload
 - In **Reading room settings**, import a Goodreads CSV; export a JSON backup, Markdown, or a printable PDF; print blank journal pages; choose night mode; and opt into a quiet page reminder.
 - Collections marked shareable can be exported as a small JSON shelf file. A friend can share that file with you, and you can add it to your followed shelves. This local demonstration does not have live online following or cross-device sync.
 - As Admin, search and sort the catalog, add, edit, and remove books with confirmation; set books as Featured, Hidden, Coming Soon, or Available; choose a Book of the Day; and assign one standard genre plus one to three standard moods. The Admin home summarizes shelves, completions, moods, activity, and Reader accounts using data in this browser.
-- Use **Reset demo catalog** to restore the 35 curated books and sample shelf and clear demo reading records between runs.
+- Use **Reset demo catalog** to restore the 51 curated books and sample shelf and clear demo reading records between runs.
 - Check required fields, email and password validation, exact demo credentials, password visibility, Remember Me, sign-out, keyboard use, and responsive layouts.
 
 ## Browser data and demo limits
@@ -67,7 +67,7 @@ Important controls expose stable `data-testid` attributes, including `login-form
 - `catalog-data.js` — curated catalog, sample shelf, taxonomy, and illustrated cover artwork.
 - `book-details.js` — longer book and author notes used by the details dialog.
 - `app.js` — demo login, local browser storage, rendering, and Reader/Admin behavior.
-- `styles.css` — shared literary design system and responsive Reader/Admin styles. The existing login-page design is preserved.
+- `styles.css` — shared literary design system and responsive Reader/Admin styles. The login-page design is kept, with larger decorative wall covers.
 - `serve.ps1` / `serve.py` — dependency-free local servers for browser and automation runs.
 - `testing-defects.md` — the historical list of login defects that have been corrected.
 - `testing-answer-guide.md` — suggested end-to-end Reader, Admin, and login regression flows.
