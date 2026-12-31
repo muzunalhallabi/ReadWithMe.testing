@@ -4,12 +4,12 @@ Manual regression checklist for the Reader and Admin redesign. The app intention
 
 ## Status
 
-Static verification in this pass: `node --check app.js`, `git diff --check`, 206 unique HTML IDs, 172 JavaScript ID selectors resolved (optional controls accounted for), 35 curated books, responsive cover/grid width checks, the enlarged centered art zone, and an isolated backup-normalization harness covering new review/request data, older backups, and invalid review ratings. Interactive browser and screenshot review remain pending because the environment previously blocked the local server and browser access.
+Static verification in this pass: `node --check app.js`, `git diff --check`, 206 unique HTML IDs, 172 JavaScript ID selectors resolved (optional controls accounted for), 51 curated books, responsive cover/grid width checks, the enlarged centered art zone, and an isolated backup-normalization harness covering new review/request data, older backups, and invalid review ratings. Interactive browser and screenshot review remain pending because the environment previously blocked the local server and browser access.
 
 | Area | Check | Result |
 | --- | --- | --- |
-| Static structure | JavaScript syntax, unique HTML IDs, selector and route coverage, visible footer, three library tabs, and 35 seeded books | Pass |
-| Startup | 35 catalog books load; no reading sessions or journal entries are invented | Pending |
+| Static structure | JavaScript syntax, unique HTML IDs, selector and route coverage, visible footer, three library tabs, and 51 seeded books | Pass |
+| Startup | 51 catalog books load; no reading sessions or journal entries are invented | Pending |
 | Login | Empty fields, invalid email, short password, unknown credentials, Reader and Admin accounts | Pending |
 | Login | Show/hide password, Remember Me persistence, success message before route change, logout clears password | Pending |
 | Registration | Full illustrated account page, placeholders, required fields, duplicate email, password confirmation, account creation, and later sign-in | Pending |
@@ -18,7 +18,7 @@ Static verification in this pass: `node --check app.js`, `git diff --check`, 206
 | Explore | Search title, author, category, mood, year, ISBN, and description; clear filters | Pending |
 | Explore | Styled toolbar, category, mood, favorite filter, sort, eight-book pagination, Surprise Me | Pending |
 | Guest Explore | Public visitors can search and view details but cannot save or favorite books | Pending |
-| Covers | All 35 catalog covers use the same editorial hierarchy and centered art zone; the 12 Login titles reuse their exact cover artwork and the other 23 use distinct illustrations and colors; card and cover widths match at mobile breakpoints | Static pass; browser rendering review pending |
+| Covers | All 51 catalog covers use the same editorial hierarchy and centered art zone; the 12 Login titles reuse their exact cover artwork and the other 39 use distinct illustrations and colors; card and cover widths match at mobile breakpoints | Static pass; browser rendering review pending |
 | Reader navigation | Home, Explore, My Library, Journal, Quotes, and Timeline are in the header; Settings and Log out are in the profile menu | Pending |
 | My Library | My shelf, Reading progress, and My reviews tabs switch; progress is hidden when leaving the Library page; arrow/Home/End keyboard support | Static pass; browser interaction pending |
 | My reviews | Save or clear a personal 1–5 star rating and written review; edit it from the review list | Static wiring pass; UI interaction pending |
@@ -39,7 +39,7 @@ Static verification in this pass: `node --check app.js`, `git diff --check`, 206
 | Preferences and sharing | Night mode, opt-in page reminder, public shelf export and followed shelf import | Pending |
 | Backup | JSON export contains personal reading data; invalid input is rejected; restore asks before replacing data and accepts older backups | Normalization harness pass; UI interaction pending |
 | Admin | Search, sort, live book preview, required fields, duplicate title/author, add/edit/delete | Pending |
-| Admin reset | Restores all 35 curated books and sample shelf; clears demo activity and personal records | Pending |
+| Admin reset | Restores all 51 curated books and sample shelf; clears demo activity and personal records | Pending |
 | Accessibility | Keyboard interaction including arrow-key library tabs, visible focus, native dialog Escape/close, live notifications, reduced motion | Pending |
 | Responsive | Home, Login, registration, Reader, and Admin at 320, 390, 520, 768, 1024, 1280, and 1440px | Pending |
 | Persistence | Reload retains catalog and personal data; broken book references are discarded safely | Pending |

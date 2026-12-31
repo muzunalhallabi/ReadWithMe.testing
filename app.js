@@ -111,7 +111,7 @@ function hashesMatch(left, right) {
   return mismatch === 0;
 }
 
-const catalogExpansionKey = 'read-with-me-catalog-expansion-v2';
+const catalogExpansionKey = 'read-with-me-catalog-expansion-v3';
 let registeredAccounts = readStorage(STORAGE.accounts, []);
 if (!Array.isArray(registeredAccounts)) registeredAccounts = [];
 registeredAccounts = registeredAccounts.filter((account) => account && typeof account.name === 'string' && typeof account.email === 'string' && typeof account.salt === 'string' && typeof account.passwordHash === 'string');
@@ -311,7 +311,12 @@ let goalPeriod = readStorage(STORAGE.goalPeriod, 'year');
 if (!['year', 'spring', 'summer', 'autumn', 'winter'].includes(goalPeriod)) goalPeriod = 'year';
 let preferences = readStorage(STORAGE.preferences, {});
 if (!preferences || typeof preferences !== 'object' || Array.isArray(preferences)) preferences = {};
-preferences = { nightMode: Boolean(preferences.nightMode), reminders: Boolean(preferences.reminders) };
+preferences = {
+  nightMode: Boolean(preferences.nightMode),
+  reminders: Boolean(preferences.reminders),
+  shelfSort: ['shelf', 'title', 'author', 'progress'].includes(preferences.shelfSort) ? preferences.shelfSort : 'shelf',
+  shelfStatus: ['all', 'reading', 'want', 'complete', 'abandoned'].includes(preferences.shelfStatus) ? preferences.shelfStatus : 'all'
+};
 let followedShelves = readStorage(STORAGE.followedShelves, []);
 if (!Array.isArray(followedShelves)) followedShelves = [];
 followedShelves = followedShelves.filter((item) => item && typeof item.name === 'string' && Array.isArray(item.books)).slice(0, 50).map((item) => ({
@@ -370,6 +375,11 @@ recentlyViewed = recentlyViewed.filter((item) => item && catalogIds.has(item.id)
 let completedAt = readStorage(STORAGE.completed, {});
 if (!completedAt || typeof completedAt !== 'object' || Array.isArray(completedAt)) completedAt = {};
 completedAt = Object.fromEntries(Object.entries(completedAt).filter(([id, date]) => catalogIds.has(id) && isDateKey(date)));
+if (firstShelfVisit) {
+  Object.entries(seedShelf).forEach(([id, status]) => {
+    if (status === 'complete' && catalogIds.has(id) && !completedAt[id]) completedAt[id] = dateKey();
+  });
+}
 let reviews = readStorage(STORAGE.reviews, {});
 if (!reviews || typeof reviews !== 'object' || Array.isArray(reviews)) reviews = {};
 reviews = Object.fromEntries(Object.entries(reviews).filter(([id, item]) => catalogIds.has(id) && item && typeof item === 'object'
@@ -1044,10 +1054,20 @@ function renderShelf() {
   if (activeCollectionFilter !== 'all' && !collections.some((collection) => collection.id === activeCollectionFilter)) activeCollectionFilter = 'all';
   const allSavedBooks = books.filter((book) => Object.hasOwn(shelf, book.id));
   const term = document.querySelector('#shelf-search').value.trim().toLocaleLowerCase();
+  const statusFilter = document.querySelector('#shelf-status-filter');
+  const sortSelect = document.querySelector('#shelf-sort');
+  if (statusFilter) statusFilter.value = preferences.shelfStatus;
+  if (sortSelect) sortSelect.value = preferences.shelfSort;
   const savedBooks = allSavedBooks.filter((book) => {
     const collectionNames = collections.filter((collection) => collection.books.includes(book.id)).map((collection) => collection.name).join(' ');
     const collectionMatch = activeCollectionFilter === 'all' || collections.find((collection) => collection.id === activeCollectionFilter)?.books.includes(book.id);
-    return collectionMatch && `${book.title} ${book.author} ${book.category} ${notes[book.id] || ''} ${collectionNames}`.toLocaleLowerCase().includes(term);
+    const statusMatch = preferences.shelfStatus === 'all' || shelf[book.id] === preferences.shelfStatus;
+    return collectionMatch && statusMatch && `${book.title} ${book.author} ${book.category} ${notes[book.id] || ''} ${collectionNames}`.toLocaleLowerCase().includes(term);
+  }).sort((left, right) => {
+    if (preferences.shelfSort === 'title') return left.title.localeCompare(right.title);
+    if (preferences.shelfSort === 'author') return left.author.localeCompare(right.author) || left.title.localeCompare(right.title);
+    if (preferences.shelfSort === 'progress') return (progress[right.id] || 0) - (progress[left.id] || 0) || left.title.localeCompare(right.title);
+    return 0;
   });
   const activeCollection = collections.find((collection) => collection.id === activeCollectionFilter);
   const collectionNote = document.querySelector('#collection-view-note');
@@ -1118,6 +1138,19 @@ function renderShelf() {
     collections.forEach((collection) => collectionSelect.append(new Option(collection.name, collection.id)));
     collectionSelect.value = collections.find((collection) => collection.books.includes(book.id))?.id || '';
     collectionLabel.append(collectionSelect);
+    const progressWrap = document.createElement('div');
+    progressWrap.className = 'saved-progress';
+    if (shelf[book.id] === 'reading' || shelf[book.id] === 'complete') {
+      const progressValue = progress[book.id] ?? (shelf[book.id] === 'complete' ? 100 : 0);
+      const progressLabel = document.createElement('small');
+      progressLabel.textContent = lastPages[book.id] ? `${progressValue}% · page ${lastPages[book.id]}` : `${progressValue}% read`;
+      const track = document.createElement('div');
+      track.className = 'reader-progress-track';
+      const fill = document.createElement('span');
+      fill.style.width = `${progressValue}%`;
+      track.append(fill);
+      progressWrap.append(progressLabel, track);
+    }
     const cardActions = document.createElement('div');
     cardActions.className = 'saved-actions';
     const details = document.createElement('button');
@@ -1132,7 +1165,7 @@ function renderShelf() {
     remove.textContent = 'Remove from shelf';
     remove.setAttribute('aria-label', `Remove ${book.title} from shelf`);
     cardActions.append(details, remove);
-    copy.append(author, title, status, statusNoteLabel, collectionLabel, noteLabel, cardActions);
+    copy.append(author, title, status, progressWrap, statusNoteLabel, collectionLabel, noteLabel, cardActions);
     card.append(cover, copy);
     grid.append(card);
   });
@@ -1580,6 +1613,39 @@ function renderReadingSummaries() {
   summarize('This month', (date) => date >= monthKey && date <= dateKey());
 }
 
+function readingStreak() {
+  const days = new Set(sessions.map((session) => session.date));
+  if (!days.size) return 0;
+  const cursor = new Date();
+  if (!days.has(dateKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+  let streak = 0;
+  while (days.has(dateKey(cursor))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
+
+function renderReaderYearPanel() {
+  const year = String(new Date().getFullYear());
+  const finished = Object.values(completedAt).filter((date) => String(date).startsWith(year)).length;
+  const pagesLogged = sessions.filter((session) => String(session.date).startsWith(year)).reduce((sum, session) => sum + (Number(session.pages) || 0), 0);
+  const [start, end] = goalRange();
+  const completeInPeriod = Object.values(completedAt).filter((date) => date >= start && date < end).length;
+  const finishedEl = document.querySelector('#year-finished');
+  if (!finishedEl) return;
+  finishedEl.textContent = String(finished);
+  document.querySelector('#year-pages').textContent = String(pagesLogged);
+  document.querySelector('#year-streak').textContent = String(readingStreak());
+  document.querySelector('#year-goal-progress').textContent = `${completeInPeriod} of ${readingGoal}`;
+  document.querySelector('#year-goal-fill').style.width = `${Math.min(1, completeInPeriod / readingGoal) * 100}%`;
+  const track = document.querySelector('.reader-year-panel .goal-track');
+  if (track) {
+    track.setAttribute('aria-valuemax', String(readingGoal));
+    track.setAttribute('aria-valuenow', String(Math.min(readingGoal, completeInPeriod)));
+  }
+}
+
 function renderProgressFeatures() {
   const [start, end, label] = goalRange();
   const completeInPeriod = Object.values(completedAt).filter((date) => date >= start && date < end).length;
@@ -1591,13 +1657,16 @@ function renderProgressFeatures() {
   document.querySelector('#goal-period').value = goalPeriod;
   document.querySelector('label[for="goal-target"]').textContent = `Books in ${label}`;
   document.querySelector('#goal-fill').style.width = `${fraction * 100}%`;
-  const track = document.querySelector('.goal-track[role="progressbar"]');
-  track.setAttribute('aria-valuemax', String(readingGoal));
-  track.setAttribute('aria-valuenow', String(Math.min(readingGoal, completeInPeriod)));
+  const track = document.querySelector('#reader-progress .goal-track[role="progressbar"]');
+  if (track) {
+    track.setAttribute('aria-valuemax', String(readingGoal));
+    track.setAttribute('aria-valuenow', String(Math.min(readingGoal, completeInPeriod)));
+  }
   renderReadingSummaries();
   renderReadingCalendar();
   renderSessionHistory();
   renderSessionBookOptions();
+  renderReaderYearPanel();
 }
 
 function renderReadingCalendar() {
@@ -2352,6 +2421,7 @@ function renderEverything() {
   renderRecentlyAdded();
   renderSuggestions();
   renderProgressFeatures();
+  renderReaderYearPanel();
   renderJournal();
   renderQuotes();
   renderTimeline();
@@ -2674,6 +2744,16 @@ document.querySelector('#saved-grid').addEventListener('click', (event) => {
 });
 
 document.querySelector('#shelf-search').addEventListener('input', renderShelf);
+document.querySelector('#shelf-status-filter')?.addEventListener('change', (event) => {
+  preferences.shelfStatus = event.target.value;
+  persistPersonalData();
+  renderShelf();
+});
+document.querySelector('#shelf-sort')?.addEventListener('change', (event) => {
+  preferences.shelfSort = event.target.value;
+  persistPersonalData();
+  renderShelf();
+});
 
 document.querySelector('#collection-form').addEventListener('submit', (event) => {
   event.preventDefault();
@@ -3288,7 +3368,12 @@ function normalizeBackup(backup) {
   clean.goal = goal;
   clean.goalPeriod = ['year', 'spring', 'summer', 'autumn', 'winter'].includes(data.goalPeriod) ? data.goalPeriod : 'year';
   clean.preferences = data.preferences && typeof data.preferences === 'object' && !Array.isArray(data.preferences)
-    ? { nightMode: Boolean(data.preferences.nightMode), reminders: Boolean(data.preferences.reminders) } : { nightMode: false, reminders: false };
+    ? {
+      nightMode: Boolean(data.preferences.nightMode),
+      reminders: Boolean(data.preferences.reminders),
+      shelfSort: ['shelf', 'title', 'author', 'progress'].includes(data.preferences.shelfSort) ? data.preferences.shelfSort : 'shelf',
+      shelfStatus: ['all', 'reading', 'want', 'complete', 'abandoned'].includes(data.preferences.shelfStatus) ? data.preferences.shelfStatus : 'all'
+    } : { nightMode: false, reminders: false, shelfSort: 'shelf', shelfStatus: 'all' };
   clean.followedShelves = Array.isArray(data.followedShelves) ? data.followedShelves.filter((item) => item && typeof item.name === 'string' && Array.isArray(item.books)).slice(0, 50).map((item) => ({ ...item, id: String(item.id || makeId('follow')), name: item.name.slice(0, 60) })) : [];
   if (!Array.isArray(data.sessions) || data.sessions.length > 5000) throw new Error('The reading session list is not valid.');
   clean.sessions = data.sessions.filter((item) => {
@@ -3409,7 +3494,7 @@ document.querySelector('#reset-reader-data').addEventListener('click', () => {
       statusNotes = {};
       followedShelves = [];
       activeCollectionFilter = 'all';
-      preferences = { nightMode: false, reminders: false };
+      preferences = { nightMode: false, reminders: false, shelfSort: 'shelf', shelfStatus: 'all' };
       recentlyViewed = [];
       completedAt = {};
       reviews = {};
@@ -3517,6 +3602,7 @@ function renderPage(page, scroll = false) {
     setReaderView(page);
     if (page === 'explore') renderFeaturedBooks();
     if (page === 'library') setLibraryTab(activeLibraryTab);
+    if (page === 'home' && activeRole === 'reader') renderReaderYearPanel();
   }
   if (adminVisible) document.querySelectorAll('[data-admin-view]').forEach((section) => { section.hidden = section.dataset.adminView !== (page === 'manage' ? 'manage' : 'home'); });
   const adminContext = document.querySelector('#admin-page-context');
@@ -3659,6 +3745,7 @@ document.addEventListener('click', (event) => {
   const link = event.target.closest('[data-page-link]');
   if (!link) return;
   event.preventDefault();
+  if (link.dataset.openLibraryTab) activeLibraryTab = link.dataset.openLibraryTab;
   navigateTo(link.dataset.pageLink);
 });
 window.addEventListener('popstate', pageFromLocation);
@@ -4010,7 +4097,7 @@ document.querySelector('#clear-admin-search').addEventListener('click', () => {
   document.querySelector('#search').focus();
 });
 document.querySelector('#reset-demo-data').addEventListener('click', () => {
-  openDialog('Reset the demo catalog?', 'This restores all 35 curated books and the sample reader shelf. It also clears custom books, favorites, notes, private reviews, title suggestions, collections, reading goals, sessions, journal entries, and reading history in this browser.', {
+  openDialog('Reset the demo catalog?', 'This restores all 51 curated books and the sample reader shelf. It also clears custom books, favorites, notes, private reviews, title suggestions, collections, reading goals, sessions, journal entries, and reading history in this browser.', {
     confirmLabel: 'Reset demo data',
     action: () => {
       catalogTaxonomy = { genres: [...STANDARD_GENRES], moods: [...STANDARD_MOODS] };
@@ -4030,7 +4117,7 @@ document.querySelector('#reset-demo-data').addEventListener('click', () => {
       quotes = [];
       statusNotes = {};
       followedShelves = [];
-      preferences = { nightMode: false, reminders: false };
+      preferences = { nightMode: false, reminders: false, shelfSort: 'shelf', shelfStatus: 'all' };
       recentlyViewed = [];
       completedAt = {};
       reviews = {};
@@ -4079,6 +4166,7 @@ document.querySelector('#year').textContent = String(new Date().getFullYear());
 if (firstShelfVisit) {
   persistShelf();
   persistProgress();
+  writeStorage(STORAGE.completed, completedAt);
 }
 restoreSession();
 pageFromLocation();

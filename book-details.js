@@ -283,5 +283,165 @@ window.readingRoomBookDetails = {
     "year": "1848",
     "authorBio": "Fyodor Dostoevsky (1821–1881) is one of the towering figures of world literature. His major novels—Crime and Punishment, The Brothers Karamazov, The Idiot, and others—explore psychology, morality, faith, and the extremes of human experience. White Nights is one of his earlier, more romantic shorter works.",
     "aboutBook": "In the luminous white nights of a St. Petersburg summer, a lonely young dreamer wanders the streets and one evening meets a young woman named Nastenka. Over the course of four nights they share their stories, hopes, and loneliness. The narrator falls deeply in love, while Nastenka is waiting for the return of another man. The novella is a tender, bittersweet portrait of brief connection, unrequited feeling, and the way two solitary people can briefly illuminate each other’s lives."
+  },
+  "kitchen": {
+    "author": "Banana Yoshimoto",
+    "category": "Contemporary Fiction",
+    "mood": "Hopeful & Tender",
+    "year": "1988",
+    "pages": "152",
+    "isbn": "9780802150870",
+    "authorBio": "Banana Yoshimoto is the pen name of Mahoko Yoshimoto, a Japanese novelist whose debut Kitchen became an international bestseller. Her work is known for its clear, intimate voice and its attention to grief, domestic life, and unexpected kinship.",
+    "aboutBook": "After her grandmother dies, Mikage is taken in by a classmate and his mother, and she finds comfort in their kitchen. The novel follows her through mourning, friendship, and the small routines that help a person begin again."
+  },
+  "guest-cat": {
+    "author": "Takashi Hiraide",
+    "category": "Literary Fiction",
+    "mood": "Quiet & Reflective",
+    "year": "2001",
+    "pages": "144",
+    "isbn": "9780811223667",
+    "authorBio": "Takashi Hiraide is a Japanese poet, essayist, and novelist. The Guest Cat, his first novel to appear widely in English, draws on the quiet textures of daily life in Tokyo.",
+    "aboutBook": "A writer and his wife live in a rented cottage when a neighborhood cat begins to visit. The cat’s arrivals and absences open a gentle story about attention, home, and the life of a small garden."
+  },
+  "convenience-store-woman": {
+    "author": "Sayaka Murata",
+    "category": "Literary Fiction",
+    "mood": "Thoughtful & Introspective",
+    "year": "2016",
+    "pages": "163",
+    "isbn": "9780802128251",
+    "authorBio": "Sayaka Murata is a Japanese writer whose fiction often examines social expectation with dry humor. Convenience Store Woman won the Akutagawa Prize and became a worldwide bestseller.",
+    "aboutBook": "Keiko has worked in the same convenience store for eighteen years and finds purpose in its routines. When friends and family press her to live differently, she has to decide what a useful life looks like."
+  },
+  "housekeeper-professor": {
+    "author": "Yoko Ogawa",
+    "category": "Literary Fiction",
+    "mood": "Quiet & Reflective",
+    "year": "2003",
+    "pages": "180",
+    "isbn": "9780312427801",
+    "authorBio": "Yoko Ogawa is a Japanese novelist whose precise, quiet prose has earned international acclaim. The Housekeeper and the Professor is one of her best-known works in English.",
+    "aboutBook": "A housekeeper is sent to care for a mathematics professor whose memory lasts only eighty minutes. Together with her young son, she discovers the professor’s gift for numbers, baseball, and unexpected kindness."
+  },
+  "travelling-cat": {
+    "author": "Hiro Arikawa",
+    "category": "Contemporary Fiction",
+    "mood": "Hopeful & Tender",
+    "year": "2012",
+    "pages": "288",
+    "isbn": "9780857524195",
+    "authorBio": "Hiro Arikawa is a Japanese novelist known for warm, character-driven stories. The Travelling Cat Chronicles became a bestseller in Japan and was later adapted for film.",
+    "aboutBook": "Satoru sets out with his cat Nana to visit old friends and find Nana a new home. The journey becomes a tender record of loyalty, memory, and the people who shaped a life."
+  },
+  "morisaki-bookshop": {
+    "author": "Satoshi Yagisawa",
+    "category": "Contemporary Fiction",
+    "mood": "Cozy & Comforting",
+    "year": "2010",
+    "pages": "160",
+    "isbn": "9780063418340",
+    "authorBio": "Satoshi Yagisawa is a Japanese writer whose debut novel is set among the used bookshops of Tokyo’s Jimbocho district. His stories favor quiet recovery and the companionship of books.",
+    "aboutBook": "After a sudden heartbreak, Takako moves into the upstairs room of her uncle’s secondhand bookshop. Days among shelves, customers, and neighborhood walks help her begin again."
+  },
+  "library-answer": {
+    "author": "Michiko Aoyama",
+    "category": "Contemporary Fiction",
+    "mood": "Hopeful & Tender",
+    "year": "2020",
+    "pages": "304",
+    "isbn": "9780593688336",
+    "authorBio": "Michiko Aoyama is a Japanese novelist and former magazine editor. What You Are Looking For Is in the Library became a bestseller in Japan and introduced many English-language readers to her work.",
+    "aboutBook": "Five people visit a community library with different worries and questions. A quietly observant librarian recommends books that help each visitor see a next step more clearly."
+  },
+  "cat-saved-books": {
+    "author": "Sosuke Natsukawa",
+    "category": "Fantasy",
+    "mood": "Whimsical & Playful",
+    "year": "2017",
+    "pages": "224",
+    "isbn": "9781529044154",
+    "authorBio": "Sosuke Natsukawa is a Japanese physician and novelist. The Cat Who Saved Books was his debut novel and became an international bestseller.",
+    "aboutBook": "After his grandfather dies, a bookish teenager meets a talking cat who asks for help freeing imprisoned books. Their quest is a fable about reading, courage, and the lives books can open."
+  },
+  "jane-eyre": {
+    "author": "Charlotte Brontë",
+    "category": "Classics",
+    "mood": "Bittersweet & Moving",
+    "year": "1847",
+    "pages": "532",
+    "isbn": "9780141441146",
+    "authorBio": "Charlotte Brontë (1816–1855) was an English novelist and the eldest of the Brontë sisters. Jane Eyre is her best-known novel and a landmark of Victorian fiction.",
+    "aboutBook": "Jane Eyre grows up unloved, becomes a governess, and finds both independence and love at Thornfield Hall. The novel follows her determination to keep her self-respect even when happiness seems close."
+  },
+  "emma": {
+    "author": "Jane Austen",
+    "category": "Classics",
+    "mood": "Romantic & Witty",
+    "year": "1815",
+    "pages": "474",
+    "isbn": "9780141439587",
+    "authorBio": "Jane Austen (1775–1817) was an English novelist celebrated for wit, social observation, and finely drawn characters. Emma is one of her major novels.",
+    "aboutBook": "Emma Woodhouse is clever, well-off, and fond of arranging other people’s lives. Her matchmaking leads to comic mistakes and a slower education in humility and feeling."
+  },
+  "christmas-carol": {
+    "author": "Charles Dickens",
+    "category": "Classics",
+    "mood": "Hopeful & Tender",
+    "year": "1843",
+    "pages": "96",
+    "isbn": "9780141324524",
+    "authorBio": "Charles Dickens (1812–1870) was an English novelist and social critic. A Christmas Carol is his best-known shorter work and a lasting holiday classic.",
+    "aboutBook": "Ebenezer Scrooge is visited on Christmas Eve by the ghost of his partner and three spirits. Their journeys through past, present, and future offer him a chance to change."
+  },
+  "heidi": {
+    "author": "Johanna Spyri",
+    "category": "Children’s Literature",
+    "mood": "Cozy & Comforting",
+    "year": "1881",
+    "pages": "352",
+    "isbn": "9780141322520",
+    "authorBio": "Johanna Spyri (1827–1901) was a Swiss author best known for Heidi. Her stories often celebrate mountain life, kindness, and the bonds of family.",
+    "aboutBook": "Heidi is sent to live with her grandfather in the Swiss Alps. Her warmth changes the people around her, even when she is later taken to the city."
+  },
+  "enchanted-april": {
+    "author": "Elizabeth von Arnim",
+    "category": "Classics",
+    "mood": "Hopeful & Tender",
+    "year": "1922",
+    "pages": "288",
+    "isbn": "9780141182582",
+    "authorBio": "Elizabeth von Arnim (1866–1941) was a novelist known for wit and a feeling for landscape. The Enchanted April is her most beloved novel.",
+    "aboutBook": "Four dissatisfied women rent a medieval castle on the Italian coast for the month of April. Sun, wisteria, and unexpected companionship begin to restore them."
+  },
+  "i-capture-castle": {
+    "author": "Dodie Smith",
+    "category": "Classics",
+    "mood": "Romantic & Witty",
+    "year": "1948",
+    "pages": "343",
+    "isbn": "9780312316167",
+    "authorBio": "Dodie Smith (1896–1990) was an English novelist and playwright, also known for The Hundred and One Dalmatians. I Capture the Castle is her most celebrated novel.",
+    "aboutBook": "Seventeen-year-old Cassandra keeps a journal of her family’s shabby, imaginative life in a ruined castle. When two American brothers arrive, first love and change unsettle their world."
+  },
+  "charing-cross": {
+    "author": "Helene Hanff",
+    "category": "Literary Fiction",
+    "mood": "Cozy & Comforting",
+    "year": "1970",
+    "pages": "97",
+    "isbn": "9780140143508",
+    "authorBio": "Helene Hanff (1916–1997) was an American writer whose letters to a London bookshop became a beloved epistolary book. She also wrote plays and essays.",
+    "aboutBook": "A New York writer begins ordering books from a London shop at 84 Charing Cross Road. Over twenty years, her letters to Frank Doel grow into a friendship built on books, humor, and wartime scarcity."
+  },
+  "peter-pan": {
+    "author": "J. M. Barrie",
+    "category": "Children’s Literature",
+    "mood": "Whimsical & Playful",
+    "year": "1911",
+    "pages": "192",
+    "isbn": "9780141322575",
+    "authorBio": "J. M. Barrie (1860–1937) was a Scottish novelist and playwright. Peter Pan began as a play and became one of the best-known children’s stories in English.",
+    "aboutBook": "Wendy Darling and her brothers fly with Peter Pan to Neverland, a place of pirates, mermaids, and lost boys. The story is both an adventure and a meditation on childhood and growing up."
   }
 };

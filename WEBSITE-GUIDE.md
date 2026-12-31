@@ -91,7 +91,7 @@ After Admin sign-in, the site shows:
 - Add-book form.
 - A live Reader-style book preview before saving.
 - Edit and remove controls for every catalog record.
-- A reset control that restores the 35-book catalog and sample reader shelf.
+- A reset control that restores the 51-book catalog and sample reader shelf.
 
 Admin navigation links to Admin Home and Manage Books. The profile menu contains Log out; About Us and Contact remain in the shared footer.
 
@@ -103,7 +103,7 @@ About and Contact each have their own view. About explains the local demo, its c
 
 ### Discovery and catalog browsing
 
-The default catalog contains **35 books**. A reader can:
+The default catalog contains **51 books**. A reader can:
 
 1. Search by title, author, genre, mood, year, ISBN, or book-card text.
 2. Filter by one main genre from the fixed genre list.
@@ -113,9 +113,9 @@ The default catalog contains **35 books**. A reader can:
 6. Clear all discovery filters.
 7. Use pagination with eight books per page.
 8. Open a random matching title with **Surprise me**.
-9. See title-specific artwork throughout discovery, daily picks, suggestions, the saved shelf, registration, and Admin preview. All 35 catalog covers share one editorial jacket concept: portrait proportions, a left spine, consistent serif title and imprint placement, a centered illustration area, and an author line. The 12 books also shown on Login reuse those exact cover designs; the other 23 have distinct illustrations and coordinated individual colors. The Login wall keeps its original artwork.
+9. See title-specific artwork throughout discovery, daily picks, suggestions, the saved shelf, registration, and Admin preview. All 51 catalog covers share one editorial jacket concept: portrait proportions, a left spine, consistent serif title and imprint placement, a centered illustration area, and an author line. The 12 books also shown on Login reuse those exact cover designs; the other 39 have distinct illustrations and coordinated individual colors. The Login wall keeps its original artwork.
 
-The Reader home also shows a stable daily book, recent views, actual custom catalog additions, and date-stable suggestions.
+The Reader home also shows a stable daily book, recent views, actual custom catalog additions, date-stable suggestions, and a reading-year snapshot with finished books, logged pages, streak, and goal progress.
 
 Each book card provides its category and mood, author, optional publication year and page count, description, details dialog, shelf control, and favorite control.
 
@@ -182,11 +182,11 @@ The Admin home summarizes saved and finished books, popular moods, recent readin
 
 Deleting a book asks for confirmation. Confirming deletion removes it from the catalog, shelf, progress data, favorites, notes, collections, sessions, and recent views. Journal entries remain, but their link to the deleted book is cleared.
 
-**Reset demo catalog** restores all 35 curated records and the sample shelf, and clears custom books, favorites, notes, collections, goals, sessions, journal entries, saved passages, followed shelf files, recent views, and completion dates.
+**Reset demo catalog** restores all 51 curated records and the sample shelf, and clears custom books, favorites, notes, collections, goals, sessions, journal entries, saved passages, followed shelf files, recent views, and completion dates.
 
 ## 7. Default catalog
 
-The initial collection contains these 35 titles. The exact collection can change if an Admin edits it in the browser.
+The initial collection contains these 51 titles. The exact collection can change if an Admin edits it in the browser.
 
 | # | Title | Author | Main category | Reading mood |
 | --- | --- | --- | --- | --- |
@@ -225,6 +225,22 @@ The initial collection contains these 35 titles. The exact collection can change
 | 33 | The Call of the Wild | Jack London | Adventure | Wild and stirring |
 | 34 | A Room with a View | E. M. Forster | Classics | Sunlit and reflective |
 | 35 | The Railway Children | E. Nesbit | Classics | Kind and adventurous |
+| 36 | Kitchen | Banana Yoshimoto | Contemporary Fiction | Quiet and tender |
+| 37 | The Guest Cat | Takashi Hiraide | Literary Fiction | Quiet and reflective |
+| 38 | Convenience Store Woman | Sayaka Murata | Literary Fiction | Wry and observant |
+| 39 | The Housekeeper and the Professor | Yoko Ogawa | Literary Fiction | Gentle and thoughtful |
+| 40 | The Travelling Cat Chronicles | Hiro Arikawa | Contemporary Fiction | Tender and hopeful |
+| 41 | Days at the Morisaki Bookshop | Satoshi Yagisawa | Contemporary Fiction | Cozy and comforting |
+| 42 | What You Are Looking For Is in the Library | Michiko Aoyama | Contemporary Fiction | Hopeful and kind |
+| 43 | The Cat Who Saved Books | Sosuke Natsukawa | Fantasy | Whimsical and thoughtful |
+| 44 | Jane Eyre | Charlotte Brontë | Classics | Passionate and resilient |
+| 45 | Emma | Jane Austen | Classics | Witty and warm |
+| 46 | A Christmas Carol | Charles Dickens | Classics | Hopeful and moving |
+| 47 | Heidi | Johanna Spyri | Children’s Literature | Bright and comforting |
+| 48 | The Enchanted April | Elizabeth von Arnim | Classics | Sunlit and restorative |
+| 49 | I Capture the Castle | Dodie Smith | Classics | Witty and tender |
+| 50 | 84, Charing Cross Road | Helene Hanff | Literary Fiction | Warm and bookish |
+| 51 | Peter Pan | J. M. Barrie | Children’s Literature | Whimsical and adventurous |
 
 The default sample shelf starts with Whispering Rooms and Before the Coffee Gets Cold as Currently reading, plus White Nights as Finished.
 
@@ -376,4 +392,4 @@ Suggested regression checks are:
 
 ## 16. Short project description you can reuse
 
-> Read With Me is a responsive front-end digital library that combines a calm editorial reading-room design with practical library management. Readers can discover, save, organize, track, and journal about books, while an Admin can manage a shared 35-book catalog. The application uses vanilla HTML, CSS, and JavaScript, stores demo state in browser localStorage, and includes stable selectors for browser automation and regression testing.
+> Read With Me is a responsive front-end digital library that combines a calm editorial reading-room design with practical library management. Readers can discover, save, organize, track, and journal about books, while an Admin can manage a shared 51-book catalog. The application uses vanilla HTML, CSS, and JavaScript, stores demo state in browser localStorage, and includes stable selectors for browser automation and regression testing.
